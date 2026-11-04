@@ -5,119 +5,152 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Round Table</title>
 <meta name="description" content="Avalon for 5 to 10 players. Everyone joins on their own phone and sees only their own role.">
-<meta name="theme-color" content="#151c2a">
+<meta name="theme-color" content="#0d0a08">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23151c2a'/%3E%3Cpath d='M6 22 7.5 11l5 4.5L16 8l3.5 7.5 5-4.5L26 22Z' fill='%23d8b46c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Marcellus+SC&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
-/* Layout: one narrow column read like the table's ledger: the quest track on top, your move in the middle, the seats and vote record below */
+/* Layout: one narrow column read like a chronicle in a candlelit hall: the quest track on top, your move in the middle, the seats and vote record below */
 :root{
-  --bg:#e7eaf0; --surface:#f6f7fa; --raised:#ffffff; --ink:#151c2a; --muted:#566074; --line:#cbd1dc;
-  --good:#24548f; --good-soft:#dce5f2; --evil:#9b2730; --evil-soft:#f3dedf; --brass:#86651f; --brass-soft:#eee3c7; --on-solid:#ffffff;
-  --display:"Marcellus SC","Trajan Pro",Georgia,"Times New Roman",serif;
-  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  color-scheme:light;
+  --bg:#0d0a08; --surface:#1b1511; --raised:#261d16; --ink:#f0e5cd; --muted:#bfb096; --line:#4d3d2b;
+  --gold:#d9b566; --gold-deep:#8d6c2c; --gold-soft:#33270f; --brass:var(--gold); --brass-soft:var(--gold-soft);
+  --good:#b4cdec; --good-solid:#1f4578; --good-soft:#12233c; --good-line:#7f9dc4;
+  --evil:#ee7580; --evil-solid:#8f1a27; --evil-soft:#260a0e; --evil-line:#a8323f;
+  --parchment:#e7d8b4; --parchment-dark:#d3bf91; --parchment-ink:#2a1c0e; --parchment-muted:#5c4830; --parchment-line:#a88f5f; --seal:#7d1420;
+  --on-solid:#f7f1e3; --on-gold:#1c1307;
+  --display:"Cinzel","Trajan Pro",Georgia,"Times New Roman",serif;
+  --title:"Cinzel Decorative","Cinzel","Trajan Pro",Georgia,serif;
+  --body:"EB Garamond",Garamond,Georgia,"Times New Roman",serif;
+  --gut-x:max(16px,env(safe-area-inset-left,0px));
+  --gut-top:calc(20px + env(safe-area-inset-top,0px));
+  color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){:root{
-  --bg:#0f131b; --surface:#171d29; --raised:#1e2533; --ink:#e5e8ee; --muted:#9aa3b4; --line:#2c3547;
-  --good:#86aee8; --good-soft:#1b2a42; --evil:#f08a90; --evil-soft:#3b1d23; --brass:#d8b46c; --brass-soft:#332a19; --on-solid:#0f131b; color-scheme:dark}}
 *{box-sizing:border-box}
-html,body{background:var(--bg);color:var(--ink);margin:0}
-body{font-family:var(--body);font-size:16px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+html{background:var(--bg);color:var(--ink);font-size:112.5%}
+body{margin:0;position:relative;font-family:var(--body);line-height:1.45;
+  padding-left:var(--gut-x);padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:var(--gut-top);padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body::before{background:url(/images/texture.jpg) center/cover no-repeat;opacity:.07}
+body::after{background:radial-gradient(90% 55% at 50% 0,rgba(217,150,70,.16),transparent 70%),radial-gradient(120% 100% at 50% 40%,transparent 45%,rgba(0,0,0,.7) 100%)}
 main{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.02em}
-h1{font-size:2.6rem;line-height:1.05}
-h2{font-size:1.35rem;line-height:1.2}
+h1,h2{font-family:var(--display);font-weight:500;margin:0;text-wrap:balance;letter-spacing:.03em}
+h1{font-family:var(--title);font-weight:700;font-size:clamp(2.1rem,11vw,3.1rem);line-height:1.05;color:var(--gold);text-shadow:0 2px 12px rgba(0,0,0,.85)}
+h2{font-size:1.2rem;line-height:1.25;color:var(--gold)}
 p{margin:0}
+a{color:var(--gold)}
 [hidden]{display:none!important}
-.eyebrow{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.muted{color:var(--muted)} .small{font-size:.88rem} .center{text-align:center}
-.tnum{font-variant-numeric:tabular-nums}
-.hero{display:flex;flex-direction:column;gap:8px;padding-block:8px 4px}
+.eyebrow{font-family:var(--display);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.muted{color:var(--muted)} .small{font-size:.9rem} .center{text-align:center}
+.tnum{font-variant-numeric:lining-nums tabular-nums}
+.hero{display:flex;flex-direction:column;gap:8px}
+.hero-art{margin:0;position:relative;aspect-ratio:1280/538;border:1px solid var(--gold-deep);border-radius:4px;overflow:hidden;background:var(--surface)}
+.hero-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.hero-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,10,8,.1) 45%,var(--bg) 100%)}
+.hero-text{position:relative;display:flex;flex-direction:column;gap:8px;margin-top:-28px;padding-inline:4px;text-align:center;align-items:center}
 .lede{max-width:60ch}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{background:linear-gradient(180deg,var(--raised),var(--surface) 60%);border:1px solid var(--gold-deep);border-radius:4px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0;
+  box-shadow:inset 0 0 0 3px var(--surface),inset 0 0 0 4px rgba(217,181,102,.22),0 8px 22px rgba(0,0,0,.5)}
+/* Parchment scrolls: these redefine the colours for everything inside them */
+.panel.center,.panel.rules,.panel.note,.note,.banner{--ink:var(--parchment-ink);--muted:var(--parchment-muted);--line:var(--parchment-line);--raised:#f4e9cf;--surface:var(--parchment);--gold:var(--seal);--gold-soft:#dcc48f;--brass:var(--seal);--brass-soft:#dcc48f;--evil:#8f1a27;--good:#1f4578;color:var(--ink)}
+.panel.center,.panel.rules,.panel.note{background:linear-gradient(180deg,#efe2c2,var(--parchment) 40%,var(--parchment-dark));border-color:#8d6c2c;box-shadow:inset 0 0 26px rgba(116,84,36,.32),0 8px 22px rgba(0,0,0,.55)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .between{justify-content:space-between}
 .two>*{flex:1 1 130px}
 .grow{flex:1 1 150px;min-width:0}
-.btn{font:inherit;font-weight:700;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;padding:11px 18px;min-height:48px;cursor:pointer;text-align:center}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-.btn.good{background:var(--good);border-color:var(--good);color:var(--on-solid)}
-.btn.evil{background:var(--evil);border-color:var(--evil);color:var(--on-solid)}
-.btn.sm{min-height:38px;padding:6px 12px;font-size:.9rem}
-.btn.xs{min-height:32px;padding:3px 10px;font-size:.8rem}
-.btn.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--brass)}
+.btn{font-family:var(--display);font-size:.84rem;letter-spacing:.05em;font-weight:700;border:1px solid #f0d48f;background:linear-gradient(180deg,#e6c677,#b98f3f);color:var(--on-gold);border-radius:3px;padding:11px 18px;min-height:48px;cursor:pointer;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--gold-deep);box-shadow:none}
+.btn.good{background:linear-gradient(180deg,#2c5a97,var(--good-solid));border-color:var(--good-line);color:var(--on-solid)}
+.btn.evil{background:linear-gradient(180deg,#ab2433,var(--evil-solid));border-color:#d0606b;color:var(--on-solid)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:.74rem}
+.btn.xs{min-height:32px;padding:3px 10px;font-size:.66rem}
+.btn.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--gold)}
 .btn[disabled]{opacity:.42;cursor:not-allowed}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
-.field{font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--raised);color:var(--ink);min-height:48px;width:100%}
-.field.code-in{text-transform:uppercase;letter-spacing:.3em;font-weight:700}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.field{font-family:inherit;font-size:1rem;padding:11px 14px;border:1px solid var(--line);border-radius:3px;background:var(--raised);color:var(--ink);min-height:48px;width:100%}
+.field::placeholder{color:var(--muted);opacity:1}
+.field.code-in{font-family:var(--display);text-transform:uppercase;letter-spacing:.3em;font-weight:700}
 .err{color:var(--evil);font-weight:700}
-.note{background:var(--brass-soft);border-radius:10px;padding:12px 14px}
-.banner{border-radius:10px;padding:10px 14px;background:var(--brass-soft)}
-.banner.goodb{background:var(--good-soft)} .banner.evilb{background:var(--evil-soft)}
+.note{background:linear-gradient(180deg,#efe2c2,var(--parchment));border-radius:3px;padding:12px 14px}
+.banner{border-radius:3px;padding:10px 14px;background:linear-gradient(180deg,#efe2c2,var(--parchment));border:1px solid var(--parchment-line)}
+.banner.goodb{--ink:var(--on-solid);background:var(--good-soft);border-color:var(--good-line);color:#dce8f7}
+.banner.evilb{--ink:var(--on-solid);background:var(--evil-soft);border-color:var(--evil-line);color:#f7d9dc}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.bar .ttl{font-family:var(--display);font-size:1.5rem;line-height:1}
-.code{font-family:var(--display);font-size:3.2rem;letter-spacing:.22em;line-height:1;padding-left:.22em}
+.bar .ttl{font-family:var(--title);font-weight:700;font-size:1.3rem;line-height:1.1;color:var(--gold)}
+.code{font-family:var(--display);font-weight:700;font-size:2.8rem;letter-spacing:.2em;line-height:1;padding-left:.2em;color:var(--seal)}
 .track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .quest{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:0}
-.token{width:56px;max-width:100%;aspect-ratio:1;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-family:var(--display);font-size:1.35rem;background:var(--raised);color:var(--ink)}
-.token.cur{border-color:var(--brass);box-shadow:0 0 0 3px var(--brass-soft)}
-.token.ok{background:var(--good);border-color:var(--good);color:var(--on-solid)}
-.token.fail{background:var(--evil);border-color:var(--evil);color:var(--on-solid)}
+.token{width:56px;max-width:100%;aspect-ratio:1;border-radius:50%;border:2px solid var(--gold-deep);display:grid;place-items:center;font-family:var(--display);font-size:1.15rem;font-weight:700;background:radial-gradient(circle at 35% 30%,#3a2d21,#17110c);color:var(--ink);box-shadow:inset 0 0 8px rgba(0,0,0,.6)}
+.token.cur{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,181,102,.28),0 0 14px rgba(217,150,70,.55)}
+.token.ok{background:radial-gradient(circle at 35% 30%,#d5e2f3,#6f8db6 60%,#2c4f80);border-color:#d5e2f3;color:#0c1a2e}
+.token.fail{background:radial-gradient(circle at 35% 30%,#c23443,var(--evil-solid) 60%,#3d0910);border-color:var(--evil-line);color:var(--on-solid)}
 .qlabel{font-size:.74rem;font-weight:700;color:var(--muted)}
-.qsub{font-size:.7rem;color:var(--muted);line-height:1.2;min-height:1.7em}
+.qsub{font-size:.72rem;color:var(--muted);line-height:1.2;min-height:1.7em}
 .qsub.evilt{color:var(--evil);font-weight:700}
 .votes{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-.pip{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.pip.last{border-style:dashed;border-color:var(--evil)}
+.pip{width:26px;height:26px;border-radius:3px;border:1px solid var(--line);display:grid;place-items:center;font-size:.8rem;color:var(--muted);font-variant-numeric:lining-nums tabular-nums}
+.pip.last{border-style:dashed;border-color:var(--evil-line)}
 .pip.on{background:var(--evil-soft);border:1px solid var(--evil);color:var(--evil);font-weight:700}
 .seats{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .seats li{list-style:none}
 .seat{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 6px;border-bottom:1px solid var(--line);min-height:52px}
 button.seat{font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);width:100%;text-align:left;cursor:pointer;border-radius:0}
 button.seat:hover{background:var(--raised)}
-button.seat.picked{background:var(--brass-soft)}
+button.seat.picked{background:var(--gold-soft)}
 button.seat.rej{background:var(--evil-soft)}
-.check{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:.8rem;font-weight:700}
-.picked .check{background:var(--brass);border-color:var(--brass);color:var(--on-solid)}
-.rej .check{background:var(--evil);border-color:var(--evil);color:var(--on-solid)}
-.seat .num{width:22px;flex:none;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.check{width:22px;height:22px;border-radius:3px;border:2px solid var(--gold-deep);display:grid;place-items:center;flex:none;font-size:.8rem;font-weight:700}
+.picked .check{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.rej .check{background:var(--evil-solid);border-color:var(--evil);color:var(--on-solid)}
+.seat .num{width:22px;flex:none;color:var(--muted);font-size:.85rem;font-variant-numeric:lining-nums tabular-nums}
 .seat .nm{flex:1 1 120px;min-width:0;overflow-wrap:anywhere;font-weight:700}
 .you{font-weight:400;color:var(--muted)}
-.badge{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
+.badge{font-family:var(--display);font-size:.56rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:2px;border:1px solid var(--line);color:var(--muted);display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
 .badge svg{width:12px;height:12px}
-.badge.lead{color:var(--brass);border-color:var(--brass)}
+.badge.lead{color:var(--gold);border-color:var(--gold)}
 .badge.team{color:var(--ink);border-color:var(--ink)}
 .badge.good{color:var(--good);border-color:var(--good)}
 .badge.evil{color:var(--evil);border-color:var(--evil)}
 .badge.away{border-style:dashed}
-.role{border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line)}
-.role.good{background:var(--good-soft);border-color:var(--good)}
-.role.evil{background:var(--evil-soft);border-color:var(--evil)}
-.role h2{font-size:2rem}
-.side{font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.76rem}
+.role{border-radius:4px;padding:20px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.55)}
+.role.good{background:linear-gradient(180deg,#1a3257,#0f1c31);border-color:var(--good-line);--line:#3f5c85;color:#e6eef9}
+.role.evil{background:linear-gradient(180deg,#3c0d14,#0e0506);border-color:var(--evil-line);--line:#6a1c26;color:#f6e3e4}
+.role h2{font-size:1.5rem}
+.role.good h2{color:#dfeafa} .role.evil h2{color:#f4a9b0}
+.side{font-family:var(--display);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.66rem}
 .role.good .side{color:var(--good)} .role.evil .side{color:var(--evil)}
+/* Portraits are ink drawings and paintings, so a duotone makes them one set: silver and navy for good, crimson and black for evil */
+.portrait{position:relative;isolation:isolate;align-self:center;width:min(100%,280px);aspect-ratio:4/5;overflow:hidden;border:1px solid;border-radius:3px;outline:1px solid;outline-offset:3px;margin:4px 0 6px;background:#0b0b0d}
+.portrait img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.12)}
+.portrait img{position:relative;z-index:0}
+.portrait img[src*="oberon"]{filter:grayscale(1) contrast(1.1) brightness(2);object-position:50% 100%}
+.portrait img[src*="minion"],.portrait img[src*="assassin"]{filter:grayscale(1) contrast(1.12) brightness(1.5)}
+.portrait::before,.portrait::after{content:"";position:absolute;inset:0;pointer-events:none}
+.portrait::before{z-index:1} .portrait::after{z-index:2}
+.role.good .portrait{border-color:#dfeafa;outline-color:var(--good-line)}
+.role.good .portrait::before{background:#b7cfee;mix-blend-mode:multiply}
+.role.good .portrait::after{background:#10294d;mix-blend-mode:screen}
+.role.evil .portrait{border-color:#e0626e;outline-color:#6a1c26}
+.role.evil .portrait::before{background:#cf2f3e;mix-blend-mode:multiply}
+.role.evil .portrait::after{background:radial-gradient(circle at 50% 40%,transparent 55%,rgba(0,0,0,.55))}
 .know{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
 .know strong{font-size:1.1rem}
 .togs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
-.tog{font:inherit;color:inherit;text-align:left;border:1px solid var(--line);background:var(--raised);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.tog{font:inherit;color:inherit;text-align:left;border:1px solid var(--line);background:var(--raised);border-radius:3px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
 div.tog{cursor:default}
 .tog-h{display:flex;align-items:center;gap:8px;font-weight:700}
-.box{width:18px;height:18px;border-radius:5px;border:2px solid var(--line);flex:none}
-.tog[aria-pressed="true"],.tog.on{border-color:var(--ink)}
-.tog[aria-pressed="true"] .box,.tog.on .box{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--raised)}
+.box{width:18px;height:18px;border-radius:2px;border:2px solid var(--line);flex:none}
+.tog[aria-pressed="true"],.tog.on{border-color:var(--gold)}
+.tog[aria-pressed="true"] .box,.tog.on .box{background:var(--gold);border-color:var(--gold);box-shadow:inset 0 0 0 3px var(--raised)}
 .tog[disabled]{opacity:.45;cursor:not-allowed}
-.tog-d{font-size:.84rem;color:var(--muted)}
+.tog-d{font-size:.88rem;color:var(--muted)}
 .hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .hist li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
 .hist li:last-child{border-bottom:0}
 .teamline{font-weight:700;font-size:1.05rem}
-.win.good{background:var(--good-soft);border-color:var(--good)}
-.win.evil{background:var(--evil-soft);border-color:var(--evil)}
-.win h2{font-size:2rem}
+.win.good{background:linear-gradient(180deg,#1a3257,#0f1c31);border-color:var(--good-line);--gold:#dfeafa}
+.win.evil{background:linear-gradient(180deg,#3c0d14,#0e0506);border-color:var(--evil-line);--gold:#f4a9b0}
+.win h2{font-size:1.6rem}
 .names{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
 .pass{align-items:center;text-align:center;padding-block:40px}
 .rules summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
@@ -126,11 +159,13 @@ div.tog{cursor:default}
 .rules[open] summary::after{content:"−"}
 .rules ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px;max-width:62ch}
 .tablewrap{overflow-x:auto}
-table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem;min-width:100%}
+table{border-collapse:collapse;font-variant-numeric:lining-nums tabular-nums;font-size:.9rem;min-width:100%}
 th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
 th:first-child,td:first-child{text-align:left}
-th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-@media (max-width:420px){h1{font-size:2.2rem}.token{font-size:1.1rem}.code{font-size:2.6rem}}
+th{font-family:var(--display);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* On phones the hero runs edge to edge and is taller, so Arthur stays large */
+@media (max-width:652px){.hero-art{aspect-ratio:16/10;margin:calc(var(--gut-top)*-1) calc(var(--gut-x)*-1) 0;border-width:0 0 1px;border-radius:0}}
+@media (max-width:420px){.token{font-size:1rem}.code{font-size:2.4rem}th,td{padding:6px 3px}th{font-size:.52rem;letter-spacing:.02em}}
 </style>
 </head>
 <body>
@@ -148,6 +183,7 @@ const TOGGLES = [
   ["oberon", "Oberon", "Evil, but unknown to the rest of evil, and blind to them."],
   ["lady", "Lady of the Lake", `${LADY_MIN} or more players. After quests 2, 3 and 4, the holder secretly checks one player's loyalty, then passes the card to them.`]
 ];
+const ROLE_ART = { M: "merlin", P: "percival", L: "servant", A: "assassin", G: "morgana", D: "mordred", O: "oberon", E: "minion" };
 const CROWN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 12.5 2 4l3.6 3.4L8 2.5l2.4 4.9L14 4l1 8.5Z" fill="currentColor"/></svg>';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function store(kind) {
@@ -292,7 +328,7 @@ function roleBody(sec, st, hideBtn) {
   else if (sec.r === "P") know = sec.s.length === 2 ? `<p>One of these is Merlin, the other is Morgana: ${sec.s.map(nm).join(" and ")}.</p>` : `<p>Merlin is ${sec.s.map(nm).join("")}.</p>`;
   else if (isEvil(sec.r) && sec.r !== "O") know = `<p>Your fellow evil players: ${sec.s.map(nm).join(", ") || "none you can see"}.</p>${st.cfg.oberon ? '<p class="small">Oberon is evil too, but hidden from you.</p>' : ""}`;
   return `<section class="role ${R.side}"><div class="row between"><span class="side">${R.side === "good" ? "Loyal to Arthur" : "Servant of Mordred"}</span>${hideBtn || ""}</div>
-    <h2>${R.name}</h2><p>${R.blurb}</p>${know ? `<div class="know">${know}</div>` : ""}</section>`;
+    <div class="portrait"><img src="/images/role-${ROLE_ART[sec.r]}.jpg" alt="Portrait for ${R.name}" width="480" height="600" decoding="sync"></div><h2>${R.name}</h2><p>${R.blurb}</p>${know ? `<div class="know">${know}</div>` : ""}</section>`;
 }
 function roleCard(V) {
   if (!S.showRole) return `<section class="panel"><div class="row between"><div><p class="eyebrow">Your role</p><p class="muted small">Hidden. Check it when nobody can see your screen.</p></div><button class="btn ghost" data-a="role">Show</button></div></section>`;
@@ -317,8 +353,8 @@ function rulesHTML() {
 }
 function renderHome() {
   const can = !!socket && S.connected;
-  return `<header class="hero"><p class="eyebrow">Avalon rules · 5 to 10 players</p><h1>Round Table</h1>
-    <p class="muted lede">Every player joins on their own phone and sees only their own role. Votes and quest cards stay sealed, and the board keeps the record everyone argues over.</p></header>
+  return `<header class="hero"><figure class="hero-art"><img src="/images/hero.jpg" alt="The Last Sleep of Arthur in Avalon, painting by Edward Burne-Jones" width="1280" height="538"></figure><div class="hero-text"><p class="eyebrow">Avalon rules · 5 to 10 players</p><h1>Round Table</h1>
+    <p class="muted lede">Every player joins on their own phone and sees only their own role. Votes and quest cards stay sealed, and the board keeps the record everyone argues over.</p></div></header>
   <section class="panel">
     <label class="eyebrow" for="nm">Your name at the table</label>
     <input id="nm" class="field" maxlength="16" autocomplete="nickname" placeholder="e.g. Aina" value="${esc(S.name)}">
