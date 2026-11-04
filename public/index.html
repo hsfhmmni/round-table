@@ -139,13 +139,14 @@ th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mu
 <script src="/socket.io/socket.io.js"></script>
 <script>
 "use strict";
-const { SIZES, GOODN, ROLE, isEvil, needFails, range, idxs, cleanName, rid, roleSet, knowledge, newGame, startGame, apply, publicState } = window.Avalon;
+const { SIZES, GOODN, ROLE, LADY_MIN, isEvil, needFails, range, idxs, cleanName, rid, roleSet, knowledge, newGame, startGame, apply, publicState } = window.Avalon;
 const TOGGLES = [
   ["merlin", "Merlin & Assassin", "Merlin sees evil. If good wins three quests, the Assassin gets one guess at Merlin."],
   ["percival", "Percival", "Sees Merlin, but Morgana looks identical. Needs Merlin in play."],
   ["morgana", "Morgana", "Evil. Appears as Merlin to Percival."],
   ["mordred", "Mordred", "Evil. Hidden from Merlin."],
-  ["oberon", "Oberon", "Evil, but unknown to the rest of evil, and blind to them."]
+  ["oberon", "Oberon", "Evil, but unknown to the rest of evil, and blind to them."],
+  ["lady", "Lady of the Lake", `${LADY_MIN} or more players. After quests 2, 3 and 4, the holder secretly checks one player's loyalty, then passes the card to them.`]
 ];
 const CROWN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 12.5 2 4l3.6 3.4L8 2.5l2.4 4.9L14 4l1 8.5Z" fill="currentColor"/></svg>';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -161,11 +162,16 @@ const ls = store("localStorage"), ss = store("sessionStorage");
 /* Each browser tab is one player. The id stays private: the server never shows it to anyone else. */
 let PID = ss.get("rt.pid");
 if (!/^[a-z0-9]{12,40}$/.test(PID || "")) { PID = rid(20); ss.set("rt.pid", PID); }
+/* The ids this browser has used. A reopened tab uses them to prove a seat is its own. */
+function prevPids() { try { const a = JSON.parse(ls.get("rt.pids") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+ls.set("rt.pids", JSON.stringify([PID, ...prevPids().filter(p => p !== PID)].slice(0, 12)));
+const joinMsg = code => ({ code, name: S.name, pid: PID, prev: prevPids(), snap: ls.get("rt.snap.code") === code ? ls.get("rt.snap") : null });
+function forgetTable() { ls.del("rt.code"); ls.del("rt.snap"); ls.del("rt.snap.code"); }
 
 const urlCode = (new URLSearchParams(location.search).get("t") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const S = { mode: "home", name: ls.get("rt.name") || "", joinCode: urlCode, err: "", note: "", connected: false, showRole: false,
-  V: null, pick: new Set(), lastPh: null, copied: false, confirm: null, joining: "" };
-const LS = { count: 7, names: [], cfg: { merlin: true, percival: true, morgana: true, mordred: false, oberon: false }, G: null, stage: null, pick: new Set(), rej: new Set() };
+  V: null, pick: new Set(), lastPh: null, copied: false, confirm: null, joining: "", ladyN: 0 };
+const LS = { count: 7, names: [], cfg: { merlin: true, percival: true, morgana: true, mordred: false, oberon: false, lady: false }, G: null, stage: null, pick: new Set(), rej: new Set() };
 
 let wakeLock = null;
 function wake() { try { if (navigator.wakeLock && !wakeLock) navigator.wakeLock.request("screen").then(l => { wakeLock = l; l.addEventListener("release", () => wakeLock = null); }).catch(() => {}); } catch (e) {} }
@@ -177,14 +183,16 @@ if (socket) {
   socket.on("connect", () => {
     S.connected = true;
     const saved = ls.get("rt.code");
-    if (S.mode !== "local" && saved && S.name) { S.mode = "online"; S.joining = saved; socket.emit("join", { code: saved, name: S.name, pid: PID }); }
+    if (S.mode !== "local" && saved && S.name) { S.mode = "online"; S.joining = saved; socket.emit("join", joinMsg(saved)); }
     render();
   });
   socket.on("disconnect", () => { S.connected = false; render(); });
   socket.on("state", v => {
     if (S.mode === "local") return;
+    if (S.V && v.ladySaw.length > S.ladyN) S.showRole = true; /* the holder just checked someone: show them the answer */
+    S.ladyN = v.ladySaw.length;
     S.V = v; S.mode = "online"; S.joining = ""; S.err = "";
-    ls.set("rt.code", v.st.code);
+    ls.set("rt.code", v.st.code); ls.set("rt.snap", v.snap); ls.set("rt.snap.code", v.st.code);
     if (v.st.ph !== S.lastPh) { S.lastPh = v.st.ph; S.pick = new Set(); S.note = ""; }
     if (v.st.phase === "lobby") S.showRole = false;
     if (v.st.phase !== "lobby") wake();
@@ -192,10 +200,10 @@ if (socket) {
   });
   socket.on("problem", p => {
     S.err = (p && p.msg) || "Something went wrong.";
-    if (p && p.code === "no_table") { ls.del("rt.code"); S.joining = ""; if (!S.V) S.mode = "home"; }
+    if (p && p.code === "no_table") { forgetTable(); S.joining = ""; if (!S.V) S.mode = "home"; }
     render();
   });
-  socket.on("left", p => { S.err = (p && p.msg) || ""; ls.del("rt.code"); S.V = null; S.mode = "home"; render(); });
+  socket.on("left", p => { S.err = (p && p.msg) || ""; forgetTable(); S.V = null; S.mode = "home"; render(); });
 }
 
 /* ---------------- shared pieces ---------------- */
@@ -209,7 +217,7 @@ function compText(n, cfg) {
   if (n < 5 || n > 10) return "With 5 to 10 players the deal is automatic: about a third of the table is evil.";
   const r = roleSet(n, cfg); if (r.err) return r.err;
   const grp = list => { const c = {}; list.forEach(x => c[x] = (c[x] || 0) + 1); return Object.entries(c).map(([k, v]) => v > 1 ? `${v} ${ROLE[k].short}s` : ROLE[k].short).join(", "); };
-  return `${n} players: ${r.good} good (${grp(r.list.filter(x => !isEvil(x)))}) against ${r.evil} evil (${grp(r.list.filter(isEvil))}).`;
+  return `${n} players: ${r.good} good (${grp(r.list.filter(x => !isEvil(x)))}) against ${r.evil} evil (${grp(r.list.filter(isEvil))}).${cfg.lady && n < LADY_MIN ? ` Lady of the Lake needs ${LADY_MIN} or more, so it will not be used.` : ""}`;
 }
 function roleToggles(cfg, action) {
   return `<div class="togs">${TOGGLES.map(([k, l, d]) => {
@@ -243,10 +251,11 @@ function lastEvent(st) {
   }
   return `<p class="banner">${esc(st.names[h[1]])}'s team was rejected ${y}–${n - y}. Leadership passes on.</p>`;
 }
-/* o: { me, online, hostSeat, pickable, pick, pickAction, rejMode, removable } */
+/* o: { me, online, hostSeat, pickable, locked, pick, pickAction, rejMode, removable } */
 function seatRows(st, o) {
   return `<ul class="seats">${st.names.map((nm, i) => {
-    const b = [];
+    const b = [], can = o.pickable && !(o.locked && o.locked.includes(i));
+    if (i === st.lady && st.phase !== "lobby" && st.phase !== "over") b.push(`<span class="badge">Lady of the Lake</span>`);
     if (i === st.leader && (st.phase === "team" || st.phase === "vote" || st.phase === "quest")) b.push(`<span class="badge lead">${CROWN}Leader</span>`);
     if ((st.phase === "vote" || st.phase === "quest") && st.team.includes(i)) b.push(`<span class="badge team">On team</span>`);
     if (st.phase === "vote" && st.voted.includes(i)) b.push(`<span class="badge">Voted</span>`);
@@ -255,8 +264,8 @@ function seatRows(st, o) {
     if (st.phase === "over" && st.reveal) { const r = st.reveal[i]; b.push(`<span class="badge ${isEvil(r) ? "evil" : "good"}">${ROLE[r].short}</span>`); }
     if (st.phase === "over" && st.kill === i) b.push(`<span class="badge evil">Named as Merlin</span>`);
     if (o.removable && i !== o.me && i !== o.hostSeat) b.push(`<button class="btn ghost xs" data-a="kick" data-i="${i}">Remove</button>`);
-    const inner = `${o.pickable ? `<span class="check">${o.pick.has(i) ? (o.rejMode ? "✗" : "✓") : ""}</span>` : `<span class="num">${i + 1}</span>`}<span class="nm">${esc(nm)}${i === o.me ? ' <span class="you">(you)</span>' : ""}</span>${b.join("")}`;
-    if (o.pickable) return `<li><button class="seat ${o.pick.has(i) ? (o.rejMode ? "rej" : "picked") : ""}" data-a="${o.pickAction}" data-i="${i}" aria-pressed="${o.pick.has(i)}">${inner}</button></li>`;
+    const inner = `${can ? `<span class="check">${o.pick.has(i) ? (o.rejMode ? "✗" : "✓") : ""}</span>` : `<span class="num">${i + 1}</span>`}<span class="nm">${esc(nm)}${i === o.me ? ' <span class="you">(you)</span>' : ""}</span>${b.join("")}`;
+    if (can) return `<li><button class="seat ${o.pick.has(i) ? (o.rejMode ? "rej" : "picked") : ""}" data-a="${o.pickAction}" data-i="${i}" aria-pressed="${o.pick.has(i)}">${inner}</button></li>`;
     return `<li class="seat">${inner}</li>`;
   }).join("")}</ul>`;
 }
@@ -271,6 +280,11 @@ function voteRecord(st) {
   }).join("");
   return `<section class="panel"><h2>Vote record</h2><ol class="hist">${rows}</ol></section>`;
 }
+function ladyRecord(st) {
+  if (!st.ladyLog.length) return "";
+  return `<section class="panel"><h2>Lady of the Lake</h2>${st.ladyLog.map(([a, b]) => `<p>${esc(st.names[a])} checked ${esc(st.names[b])}.</p>`).join("")}</section>`;
+}
+const ladyLocked = st => st.ladyPast.concat(st.lady); /* past holders can't be checked, nor can the holder */
 function roleBody(sec, st, hideBtn) {
   const R = ROLE[sec.r], nm = i => `<strong>${esc(st.names[i])}</strong>`;
   let know = "";
@@ -282,7 +296,8 @@ function roleBody(sec, st, hideBtn) {
 }
 function roleCard(V) {
   if (!S.showRole) return `<section class="panel"><div class="row between"><div><p class="eyebrow">Your role</p><p class="muted small">Hidden. Check it when nobody can see your screen.</p></div><button class="btn ghost" data-a="role">Show</button></div></section>`;
-  return roleBody(V.sec, V.st, `<button class="btn ghost sm" data-a="role">Hide</button>`);
+  const saw = V.ladySaw.length ? `<section class="panel"><p class="eyebrow">Lady of the Lake · only you can see this</p>${V.ladySaw.map(([t, e]) => `<p><strong>${esc(V.st.names[t])}</strong> is ${e ? "evil" : "good"}.</p>`).join("")}</section>` : "";
+  return roleBody(V.sec, V.st, `<button class="btn ghost sm" data-a="role">Hide</button>`) + saw;
 }
 function topBar(right, sub) { return `<header class="bar"><div><p class="ttl">Round Table</p><p class="muted small">${sub}</p></div><div class="row">${right}</div></header>`; }
 function inviteLink(code) { return location.origin + location.pathname + "?t=" + code; }
@@ -294,7 +309,8 @@ function rulesHTML() {
     <li>The leader proposes a team of the size shown on the quest track. Everyone votes Approve or Reject; a majority approves, a tie rejects.</li>
     <li>Leadership passes on after every proposal. Five rejections in one round hand the game to evil.</li>
     <li>On an approved team, each member secretly plays Success or Fail. Loyal players must play Success. One Fail sinks a quest, except quest 4 with 7 or more players, which needs two.</li>
-    <li>Three failed quests: evil wins. Three successes: the Assassin names one player as Merlin, and a correct guess still wins it for evil.</li></ol>
+    <li>Three failed quests: evil wins. Three successes: the Assassin names one player as Merlin, and a correct guess still wins it for evil.</li>
+    <li>Optional, with ${LADY_MIN} or more players: after quests 2, 3 and 4, the Lady of the Lake holder secretly learns one player's loyalty, then passes the card to them. Past holders can't be checked.</li></ol>
     <div class="tablewrap"><table><thead><tr><th>Players</th><th>Good</th><th>Evil</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Q5</th></tr></thead><tbody>
     ${[5, 6, 7, 8, 9, 10].map(n => `<tr><td>${n}</td><td>${GOODN[n]}</td><td>${n - GOODN[n]}</td>${SIZES[n].map((s, i) => `<td>${s}${needFails(n, i) === 2 ? "*" : ""}</td>`).join("")}</tr>`).join("")}
     </tbody></table></div><p class="muted small">* needs two Fail cards to fail.</p></details>`;
@@ -323,7 +339,7 @@ function renderOnline() {
   if (!S.connected) out += `<p class="banner evilb">Connection lost. Reconnecting…</p>`;
   if (S.err) out += `<p class="err">${esc(S.err)}</p>`;
   if (!V) return out + `<section class="panel"><h2>Joining table ${esc(code)}…</h2></section>`;
-  if (V.me < 0 && V.st.phase !== "lobby") return out + `<section class="panel"><h2>A game is already under way</h2><p class="muted">You're watching. You can play in the next game once the host deals again. If you were playing and closed your browser, leave and join again with exactly the same name.</p></section>` + boardTop(V.st) + seatPanel(V.st, { me: -1, online: V.online }) + voteRecord(V.st);
+  if (V.me < 0 && V.st.phase !== "lobby") return out + `<section class="panel"><h2>A game is already under way</h2><p class="muted">${V.asking ? "The host has been asked to let you back into your seat. Keep this page open." : "You're watching. You can play in the next game once the host deals again. If you were playing on another device, leave and join again with exactly the same name, and the host can let you back in."}</p></section>` + boardTop(V.st) + seatPanel(V.st, { me: -1, online: V.online }) + voteRecord(V.st);
   return out + (V.st.phase === "lobby" ? renderLobby(V) : renderGame(V));
 }
 function renderLobby(V) {
@@ -382,11 +398,24 @@ function renderGame(V) {
       panel = `<section class="panel"><p class="eyebrow">Last chance for evil</p><h2>Good completed three quests</h2>
         <p class="muted">Evil reveals itself and the Assassin names one player as Merlin. A correct guess wins it for evil.</p></section>`;
     }
+  } else if (st.phase === "lady") {
+    if (me === st.lady) {
+      tableIn = true;
+      panel = `<section class="panel"><p class="eyebrow">Lady of the Lake</p><h2>Choose a player to check</h2>
+        <p class="muted small">Only you learn whether they are good or evil. The card then passes to them, and you can say whatever you like about what you saw.</p>
+        ${seatRows(st, Object.assign({}, o, { pickable: true, pick: S.pick, pickAction: "pick1", locked: ladyLocked(st) }))}
+        <button class="btn" data-a="lady" ${S.pick.size === 1 ? "" : "disabled"}>Check ${S.pick.size === 1 ? nm([...S.pick][0]) : "this player"}</button></section>`;
+    } else {
+      panel = `<section class="panel"><p class="eyebrow">Lady of the Lake</p><h2>${nm(st.lady)} is choosing a player to check</h2>
+        <p class="muted">Only ${nm(st.lady)} learns the answer. The card then passes to the player they check.</p></section>`;
+    }
   } else if (st.phase === "over") {
     panel = `<section class="panel win ${st.winner}"><p class="eyebrow">Game over</p><h2>${st.winner === "good" ? "Good wins" : "Evil wins"}</h2><p>${esc(st.why)}</p>
       ${V.isHost ? '<button class="btn" data-a="again">New game, same table</button>' : '<p class="muted small">Roles are revealed below. The host can deal a new game.</p>'}</section>`;
   }
-  return boardTop(st) + panel + (V.sec ? roleCard(V) : "") + (tableIn ? "" : seatPanel(st, o)) + voteRecord(st);
+  const asks = V.claims.map(i => `<section class="panel note"><p><strong>${nm(i)}</strong> is asking for their seat back from a new device. Only let them in if it is really them.</p>
+    <div class="row"><button class="btn" data-a="claim-ok" data-i="${i}">Let back in</button><button class="btn ghost" data-a="claim-no" data-i="${i}">Decline</button></div></section>`).join("");
+  return asks + boardTop(st) + panel + (V.sec ? roleCard(V) : "") + (tableIn ? "" : seatPanel(st, o)) + ladyRecord(st) + voteRecord(st);
 }
 
 /* ---------------- one device ---------------- */
@@ -417,6 +446,7 @@ function renderLocal() {
       <div class="row two" style="width:100%"><button class="btn good" data-a="l-card" data-f="0">Success</button><button class="btn evil" data-a="l-card" data-f="1">Fail</button></div>
       ${S.note ? `<p class="small">${esc(S.note)}</p>` : ""}</section>`;
   }
+  if (stg && stg.k === "ladyshow") return head + `<section class="panel pass"><p class="eyebrow">${nm(stg.seat)} only · Lady of the Lake</p><h2>${nm(stg.t)} is ${stg.evil ? "evil" : "good"}</h2><button class="btn" data-a="l-lady-done">Hide and pass on</button></section>`;
   let panel = "", tableIn = false; const q = st.quest, size = SIZES[n][q];
   if (st.phase === "team") {
     tableIn = true;
@@ -438,11 +468,17 @@ function renderLocal() {
       <p class="muted small">Evil reveals itself and talks it over. Then the Assassin taps one name.</p>
       ${seatRows(st, { me: -1, pickable: true, pick: LS.pick, pickAction: "pick1" })}
       <button class="btn evil" data-a="l-kill" ${LS.pick.size === 1 ? "" : "disabled"}>Name as Merlin</button></section>`;
+  } else if (st.phase === "lady") {
+    tableIn = true;
+    panel = `<section class="panel"><p class="eyebrow">Lady of the Lake</p><h2>Hand this to ${nm(st.lady)}</h2>
+      <p class="muted small">${nm(st.lady)}, tap the player to check. Only you see the answer on the next screen, and the card passes to them.</p>
+      ${seatRows(st, { me: -1, pickable: true, pick: LS.pick, pickAction: "pick1", locked: ladyLocked(st) })}
+      <button class="btn" data-a="l-lady" ${LS.pick.size === 1 ? "" : "disabled"}>Check this player</button></section>`;
   } else if (st.phase === "over") {
     panel = `<section class="panel win ${st.winner}"><p class="eyebrow">Game over</p><h2>${st.winner === "good" ? "Good wins" : "Evil wins"}</h2><p>${esc(st.why)}</p>
       <div class="row"><button class="btn" data-a="l-again">Play again</button></div></section>`;
   }
-  return head + boardTop(st) + panel + (tableIn ? "" : seatPanel(st, { me: -1 })) + voteRecord(st);
+  return head + boardTop(st) + panel + (tableIn ? "" : seatPanel(st, { me: -1 })) + ladyRecord(st) + voteRecord(st);
 }
 function localAfter() {
   const G = LS.G;
@@ -466,12 +502,12 @@ document.addEventListener("click", e => {
 function handle(a, d) {
   if (a !== "role") S.err = "";
   switch (a) {
-    case "host": { if (!socket || !readName()) return; ls.del("rt.code"); S.mode = "online"; S.V = null; S.joining = "…"; socket.emit("create", { name: S.name, pid: PID }); break; }
+    case "host": { if (!socket || !readName()) return; forgetTable(); S.mode = "online"; S.V = null; S.joining = "…"; socket.emit("create", { name: S.name, pid: PID }); break; }
     case "join": {
       const el = document.getElementById("cd"); S.joinCode = el ? el.value.toUpperCase().replace(/[^A-Z]/g, "") : S.joinCode;
       if (!socket || !readName()) return;
       if (S.joinCode.length !== 4) { S.err = "Table codes are four letters. Ask the host to read theirs out."; break; }
-      S.mode = "online"; S.V = null; S.joining = S.joinCode; socket.emit("join", { code: S.joinCode, name: S.name, pid: PID }); break;
+      S.mode = "online"; S.V = null; S.joining = S.joinCode; socket.emit("join", joinMsg(S.joinCode)); break;
     }
     case "local": { const el = document.getElementById("nm"); if (el) S.name = el.value; S.mode = "local"; LS.G = null; LS.stage = null; break; }
     case "home": S.mode = "home"; LS.G = null; LS.stage = null; break;
@@ -486,7 +522,7 @@ function handle(a, d) {
     case "share": navigator.share({ title: "Round Table", text: `Join my Avalon table. Code ${S.V.st.code}`, url: inviteLink(S.V.st.code) }).catch(() => {}); return;
     case "leave-ask": S.confirm = "leave"; break;
     case "leave-no": S.confirm = null; break;
-    case "leave": S.confirm = null; if (socket) socket.emit("leave"); ls.del("rt.code"); S.V = null; S.joinCode = ""; S.mode = "home"; history.replaceState(null, "", location.pathname); break;
+    case "leave": S.confirm = null; if (socket) socket.emit("leave"); forgetTable(); S.V = null; S.joinCode = ""; S.mode = "home"; history.replaceState(null, "", location.pathname); break;
     case "cfg": socket.emit("cfg", { k: d.k }); return;
     case "start": socket.emit("start"); return;
     case "kick": socket.emit("kick", { i: +d.i }); return;
@@ -509,6 +545,8 @@ function handle(a, d) {
       socket.emit("act", { k: "card", f: +d.f }); return;
     }
     case "kill": socket.emit("act", { k: "kill", t: [...S.pick][0] }); return;
+    case "lady": socket.emit("act", { k: "lady", t: [...S.pick][0] }); return;
+    case "claim-ok": case "claim-no": socket.emit("claim", { i: +d.i, ok: a === "claim-ok" }); return;
     /* one device */
     case "l-count": LS.count = Math.max(5, Math.min(10, LS.count + (+d.d))); break;
     case "l-cfg": LS.cfg[d.k] = !LS.cfg[d.k]; if (!LS.cfg.merlin) LS.cfg.percival = false; break;
@@ -530,10 +568,16 @@ function handle(a, d) {
       break;
     }
     case "l-kill": apply(LS.G, LS.G.roles.indexOf("A"), { k: "kill", t: [...LS.pick][0] }); localAfter(); break;
+    case "l-lady": {
+      const seat = LS.G.lady, t = [...LS.pick][0];
+      if (apply(LS.G, seat, { k: "lady", t })) { localAfter(); LS.stage = { k: "ladyshow", seat, t, evil: isEvil(LS.G.roles[t]) }; }
+      break;
+    }
+    case "l-lady-done": LS.stage = null; break;
     case "l-again": LS.names = LS.G.seats.map(s => s.name); LS.count = LS.names.length; LS.G = null; LS.stage = null; break;
   }
   render();
-  if (["l-show", "l-next", "l-start", "l-card", "l-record", "propose"].includes(a)) window.scrollTo(0, 0);
+  if (["l-show", "l-next", "l-start", "l-card", "l-record", "l-lady", "l-lady-done", "propose"].includes(a)) window.scrollTo(0, 0);
 }
 function render() {
   if (S.mode === "home") { const nm = document.getElementById("nm"), cd = document.getElementById("cd"); if (nm) S.name = nm.value; if (cd) S.joinCode = cd.value.toUpperCase().replace(/[^A-Z]/g, ""); }

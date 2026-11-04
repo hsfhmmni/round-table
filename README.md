@@ -43,14 +43,15 @@ Press `Ctrl + C` in the terminal to stop the server.
    - **Build Command:** `npm install`
    - **Start Command:** `npm start`
    - **Instance Type:** Free
-5. Click **Deploy**. After a few minutes you get a link like `https://round-table-xxxx.onrender.com`. That is your website.
+5. Under **Environment Variables**, add `TABLE_KEY` and click **Generate** for its value. This secret lets games survive a server restart. Never put it in the code.
+6. Click **Deploy**. After a few minutes you get a link like `https://round-table-xxxx.onrender.com`. That is your website.
 
 Every time you push a change to GitHub, Render redeploys the site automatically.
 
 ### Limits of the free plan
 
 - After 15 minutes with no visitors, the server goes to sleep. The next visitor waits about a minute while it wakes up. **Open the site a minute before game night.** During a game, the live connections keep it awake.
-- If the server restarts (sleep, redeploy, or Render's own maintenance), open tables are wiped. Players just host and join a new table.
+- If the server restarts (sleep, redeploy, or Render's own maintenance), open tables come back as phones reconnect, as long as `TABLE_KEY` is set and stays the same.
 - The free plan includes 750 running hours a month, far more than a game group needs.
 
 ## Playing
@@ -58,10 +59,13 @@ Every time you push a change to GitHub, Render redeploys the site automatically.
 1. The host taps **Host a table** and shares the invite link (or reads out the code).
 2. Everyone opens the link, types their name and taps **Join table**.
 3. The host chooses roles and taps **Deal roles and start**. With 5 players, only two evil roles fit, and the page tells you if too many are switched on.
-4. If someone's phone dies mid-game, they open the site again and join with **exactly the same name** to get their seat back.
+4. If someone closes their browser mid-game, they open the site again on the same phone and get their seat back automatically.
+5. If someone's phone dies, they join from another device with **exactly the same name**, and the host taps **Let back in**.
+
+The **Lady of the Lake** is an optional switch in the lobby for 7 or more players. After quests 2, 3 and 4, the holder secretly checks one player's loyalty, then the card passes to that player. Past holders can't be checked.
 
 ## Known limitations
 
-- Tables live only in the server's memory, so a server restart ends every game in progress. Saving tables to a database would fix this.
-- Anyone who knows a disconnected player's exact name and the table code could take over that seat. That is fine among friends. A public version would need proper accounts.
-- The Lady of the Lake (the optional card that lets a player check someone's loyalty) is not built in yet.
+- Saved tables are encrypted copies kept on the phones, so a table is lost if no phone that was at it comes back. Saved copies expire after 6 hours.
+- After a restart, a table comes back from the newest copy that reaches the server before the next move. A phone that missed the last update, or a player replaying an old copy, could roll the game back. That is fine among friends.
+- If nobody seated at a table is online, there is no host to ask, so anyone with the code and a player's exact name can take that seat. A public version would need proper accounts.

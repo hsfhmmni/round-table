@@ -18,7 +18,8 @@
     O: { name: "Oberon", short: "Oberon", side: "evil", blurb: "You are evil, but you do not know the other evil players and they do not know you." },
     E: { name: "Minion of Mordred", short: "Minion", side: "evil", blurb: "You know your fellow evil players. Fail quests without getting caught." }
   };
-  const CFG_KEYS = ["merlin", "percival", "morgana", "mordred", "oberon"];
+  const CFG_KEYS = ["merlin", "percival", "morgana", "mordred", "oberon", "lady"];
+  const LADY_MIN = 7; /* the Lady of the Lake is only played with 7 or more */
 
   const isEvil = r => !!ROLE[r] && ROLE[r].side === "evil";
   const needFails = (n, q) => (q === 3 && n >= 7) ? 2 : 1;
@@ -55,13 +56,14 @@
   }
 
   function newGame(code, cfg) {
-    return { code, gid: "", phase: "lobby", ph: 1, seats: [], cfg, leader: 0, quest: 0, attempt: 0, team: [], votes: {}, cards: {}, results: [], hist: [], roles: [], winner: null, why: "", kill: null };
+    return { code, gid: "", phase: "lobby", ph: 1, seats: [], cfg, leader: 0, quest: 0, attempt: 0, team: [], votes: {}, cards: {}, results: [], hist: [], roles: [], winner: null, why: "", kill: null, lady: -1, ladyPast: [], ladyLog: [], ladySeen: [] };
   }
 
   function startGame(G) {
     const n = G.seats.length, rs = roleSet(n, G.cfg);
     if (rs.err) return rs.err;
-    Object.assign(G, { gid: rid(8), roles: shuffle(rs.list.slice()), leader: rint(n), quest: 0, attempt: 0, team: [], votes: {}, cards: {}, results: [], hist: [], winner: null, why: "", kill: null, phase: "team" });
+    Object.assign(G, { gid: rid(8), roles: shuffle(rs.list.slice()), leader: rint(n), quest: 0, attempt: 0, team: [], votes: {}, cards: {}, results: [], hist: [], winner: null, why: "", kill: null, ladyPast: [], ladyLog: [], ladySeen: [], phase: "team" });
+    G.lady = (G.cfg.lady && n >= LADY_MIN) ? (G.leader + n - 1) % n : -1; /* starts with the seat before the first leader */
     G.ph++;
     return null;
   }
@@ -93,7 +95,7 @@
       if (G.roles.includes("A")) { G.phase = "assassin"; G.ph++; return; }
       finish(G, "good", "Three quests succeeded."); return;
     }
-    G.quest++; G.phase = "team"; G.ph++;
+    G.quest++; G.phase = (G.lady >= 0 && G.quest >= 2) ? "lady" : "team"; G.ph++; /* the Lady acts after quests 2, 3 and 4 */
   }
 
   /* Apply one move by a seat. Returns true if the game changed. Illegal moves are ignored. */
@@ -125,6 +127,14 @@
       if (Object.keys(G.cards).length === G.team.length) resolveQuest(G);
       return true;
     }
+    if (a.k === "lady") {
+      const t = a.t;
+      if (G.phase !== "lady" || seat !== G.lady || !Number.isInteger(t) || t < 0 || t >= n || t === seat || G.ladyPast.includes(t)) return false;
+      G.ladyPast.push(seat); G.ladyLog.push([seat, t]);
+      G.ladySeen.push([seat, t, isEvil(G.roles[t]) ? 1 : 0]);
+      G.lady = t; G.phase = "team"; G.ph++;
+      return true;
+    }
     if (a.k === "kill") {
       const t = a.t;
       if (G.phase !== "assassin" || G.roles[seat] !== "A" || !Number.isInteger(t) || t < 0 || t >= n || t === seat) return false;
@@ -143,10 +153,11 @@
       leader: G.leader, quest: G.quest, attempt: G.attempt, team: G.team,
       voted: Object.keys(G.votes).map(Number), carded: Object.keys(G.cards).length,
       results: G.results, hist: G.hist.slice(-25), winner: G.winner, why: G.why, kill: G.kill,
+      lady: G.lady, ladyPast: G.ladyPast, ladyLog: G.ladyLog, /* who checked whom is public; what they saw (ladySeen) is not */
       reveal: G.phase === "over" ? G.roles.join("") : ""
     };
   }
 
-  const E = { GOODN, SIZES, ROLE, CFG_KEYS, isEvil, needFails, range, idxs, cleanName, rint, shuffle, rid, roleSet, knowledge, newGame, startGame, apply, publicState };
+  const E = { GOODN, SIZES, ROLE, CFG_KEYS, LADY_MIN, isEvil, needFails, range, idxs, cleanName, rint, shuffle, rid, roleSet, knowledge, newGame, startGame, apply, publicState };
   if (typeof module === "object" && module.exports) module.exports = E; else root.Avalon = E;
 })(typeof globalThis !== "undefined" ? globalThis : this);
