@@ -1,0 +1,16 @@
+{
+  "name": "round-table",
+  "version": "1.0.0",
+  "description": "Avalon for 5 to 10 players, each on their own phone",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "4.22.3",
+    "socket.io": "4.8.1"
+  }
+}
