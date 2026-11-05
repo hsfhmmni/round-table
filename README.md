@@ -4,6 +4,32 @@ Avalon for 5 to 10 players, with a dark medieval look. Everyone opens one websit
 
 **Play it:** https://round-table-le0j.onrender.com
 
+<table>
+  <tr>
+    <td><img src="docs/screenshots/home.jpg" alt="The home screen, with a painting of King Arthur in Avalon" width="240"></td>
+    <td><img src="docs/screenshots/role-good.jpg" alt="A Merlin role card, tinted blue and silver" width="240"></td>
+    <td><img src="docs/screenshots/role-evil.jpg" alt="A Minion of Mordred role card, tinted crimson and black" width="240"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/vote-reveal.jpg" alt="The vote reveal, listing who approved and who rejected" width="240"></td>
+    <td><img src="docs/screenshots/card-reveal.jpg" alt="The quest card reveal, with three Fail cards turned over" width="240"></td>
+    <td><img src="docs/screenshots/recap.jpg" alt="The game-over recap of every quest" width="240"></td>
+  </tr>
+</table>
+
+## Contents
+
+- [Features](#features)
+- [How to play](#how-to-play)
+- [How to use the website](#how-to-use-the-website)
+- [How it works](#how-it-works)
+- [Run it on your own computer](#run-it-on-your-own-computer)
+- [Put it on the internet for free (Render)](#put-it-on-the-internet-for-free-render)
+- [Known limitations](#known-limitations)
+- [Credits](#credits)
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+
 ## Features
 
 - **Secret roles on every phone:** Merlin, Percival, Loyal Servant, Assassin, Morgana, Mordred, Oberon and Minion. The host chooses which optional roles are in play.
@@ -15,6 +41,8 @@ Avalon for 5 to 10 players, with a dark medieval look. Everyone opens one websit
 - **Built-in guides:** full rules and instructions on the home screen and during a game.
 - **Animations:** subtle motion when things change, which switches off if a phone is set to reduce motion.
 - **Vote and quest card reveals:** dramatic reveals that can each be switched on or off before the game.
+- **Host controls:** set the seat order, remove players from the lobby, and end a game that has stalled.
+- **Private role button:** your role only appears when you tap to reveal it.
 - **Game-over recap:** every quest's team and result, and what each Lady of the Lake check really found.
 
 ## How to play
@@ -141,14 +169,19 @@ One-device games aren't saved. Closing or reloading the page ends the game, so k
 
 | File | What it does |
 |---|---|
-| `server.js` | The referee. It deals the roles, counts votes and quest cards, and tells each phone only what that player may know. No phone, including the host's, receives anyone else's role until the game ends. |
+| `server.js` | The referee. It deals the roles, counts votes and quest cards, and tells each phone only what that player may know. No phone, including the host's, can read anyone else's role until the game ends. Each phone does hold the encrypted saved copy described below, but can't open it. |
 | `public/game.js` | The rules, shared by the server and one-phone mode so both follow exactly the same rules. |
 | `public/index.html` | Everything players see: all the screens and all the styling. |
 | `public/images/` | The artwork, credited in `CREDITS.md`. |
+| `docs/screenshots/` | The pictures in this README, from sample games. They aren't used by the site. |
+| `CHANGELOG.md` | What changed in each version. |
+| `CREDITS.md` | The title, artist and source of each image. |
 
 The server and the phones stay connected through **WebSockets**, a live two-way connection, so every phone updates the moment anyone votes. The **Socket.IO** library handles this, and it reconnects automatically if a phone's signal drops.
 
 **Saved tables:** tables live in the server's memory, and there is no database. After every change, the server encrypts the table with `TABLE_KEY` and sends each phone a copy, which players can't read or alter. After a restart, the first phone to reconnect hands its copy back and the table is restored.
+
+**Invite links:** a phone rejoins its saved table automatically, unless it opens an invite link to a different table. Then the link wins.
 
 **Seats:** each browser tab has a private player ID that is never shown to other players. A reopened tab proves a seat is its own with an ID that browser used before. A new device has no such ID, so the host decides.
 
@@ -156,7 +189,9 @@ The server and the phones stay connected through **WebSockets**, a live two-way 
 
 **Portraits:** there are 6 Loyal Servant and 4 Minion portraits, enough for the largest table. They are shuffled at each deal and each number is sent only to its own player, so a portrait says nothing about who else holds that role.
 
-**Animations:** the page is rebuilt on every update, so `fx()` in `public/index.html` compares each render with the last and marks only what changed. That stops animations replaying on every vote.
+**Animations:** the page is rebuilt on every update, so `fx()` in `public/index.html` compares each render with the last and marks only what changed. That stops animations replaying on every vote. Screens covered by a reveal save their animations until it closes.
+
+**Reveals:** each phone notices new votes and quest results itself, so a reload doesn't replay them. Every phone turns the quest cards over in the same order, which is worked out from the table code and says nothing about who played what.
 
 ## Run it on your own computer
 
@@ -199,7 +234,7 @@ You will also see a warning that `TABLE_KEY` is not set. The game works fine wit
 
 ### Updating the site
 
-Every push to `main` makes Render redeploy automatically, which restarts the server. Games in progress should come back when phones reconnect, but it's still best not to push during a game.
+Every push to `main` makes Render redeploy automatically, which restarts the server. Games in progress come back when phones reconnect, but it's still best not to push during a game.
 
 To push a change that doesn't affect the site, such as editing this file, put `[skip render]` in the commit message and Render won't redeploy.
 
@@ -218,8 +253,10 @@ The preview shown when you share the link comes from the `og:` tags at the top o
 - Saved tables are encrypted copies kept on the phones, so a table is lost if no phone that was at it comes back. Saved copies expire after 6 hours.
 - After a restart, a table comes back from the newest copy that reaches the server before the next move. A phone that missed the last update, or a player replaying an old copy, could roll the game back. That is fine among friends.
 - If nobody seated at a table is online, there is no host to ask, so anyone with the code and a player's exact name can take that seat. A public version would need proper accounts.
-- There are no automated tests in this repository. Changes have been tested by playing games with scripted players in a browser.
+- There are no automated tests in this repository. Changes have been tested by playing full games with scripted players in a browser, including a real restart on Render in the middle of a vote.
+- Testing so far has used Chromium's phone emulation, not physical phones. iPhone Safari is untested, and so is the wait when a sleeping server wakes up during a game.
+- Each player taps **Continue** on the reveals in their own time, and the game doesn't wait for them.
 
 ## Credits
 
-All artwork is public domain, and none of it comes from the official Avalon board game. See [CREDITS.md](CREDITS.md) for each image's title, artist and source. Avalon itself is a game by Don Eskridge, and this is an unofficial fan project.
+All artwork is public domain, and none of it comes from the official Avalon board game. See [CREDITS.md](CREDITS.md) for each image's title, artist and source. *The Resistance: Avalon* itself is a game by Don Eskridge, and this is an unofficial fan project.

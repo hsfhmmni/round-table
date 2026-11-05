@@ -1,1 +1,5 @@
 node_modules/
+# Secrets and logs never belong in the repository
+.env
+.env.*
+*.log

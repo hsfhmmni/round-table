@@ -1,0 +1,3 @@
+# Keep line endings consistent, whichever computer edits the project
+* text=auto eol=lf
+*.jpg binary
