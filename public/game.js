@@ -18,7 +18,7 @@
     O: { name: "Oberon", short: "Oberon", side: "evil", blurb: "You are evil, but you do not know the other evil players and they do not know you." },
     E: { name: "Minion of Mordred", short: "Minion", side: "evil", blurb: "You know your fellow evil players. Fail quests without getting caught." }
   };
-  const CFG_KEYS = ["merlin", "percival", "morgana", "mordred", "oberon", "lady"];
+  const CFG_KEYS = ["merlin", "percival", "morgana", "mordred", "oberon", "lady", "voteReveal", "cardReveal"];
   const LADY_MIN = 7; /* the Lady of the Lake is only played with 7 or more */
   const ART_COUNT = { L: 6, E: 4 }; /* a different portrait for every Loyal Servant and Minion, even at the largest table */
 
@@ -73,6 +73,13 @@
   }
 
   function finish(G, w, why) { G.winner = w; G.why = why; G.phase = "over"; G.ph++; }
+
+  /* The way out when a missing player has stalled the table: no winner, and the roles are revealed as usual. */
+  function endGame(G) {
+    if (G.phase === "lobby" || G.phase === "over") return false;
+    finish(G, null, "The host ended the game early.");
+    return true;
+  }
 
   function resolveVote(G) {
     const n = G.seats.length; let y = 0, ym = 0, tm = 0;
@@ -162,6 +169,6 @@
     };
   }
 
-  const E = { GOODN, SIZES, ROLE, CFG_KEYS, LADY_MIN, ART_COUNT, isEvil, needFails, range, idxs, cleanName, rint, shuffle, rid, roleSet, knowledge, newGame, startGame, apply, publicState };
+  const E = { GOODN, SIZES, ROLE, CFG_KEYS, LADY_MIN, ART_COUNT, isEvil, needFails, range, idxs, cleanName, rint, shuffle, rid, roleSet, knowledge, newGame, startGame, endGame, apply, publicState };
   if (typeof module === "object" && module.exports) module.exports = E; else root.Avalon = E;
 })(typeof globalThis !== "undefined" ? globalThis : this);

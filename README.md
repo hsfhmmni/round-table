@@ -14,6 +14,8 @@ Avalon for 5 to 10 players, with a dark medieval look. Everyone opens one websit
 - **Public-domain artwork:** Arthurian paintings and illustrations, listed in [CREDITS.md](CREDITS.md). Every Loyal Servant and Minion at a table gets a different portrait.
 - **Built-in guides:** full rules and instructions on the home screen and during a game.
 - **Animations:** subtle motion when things change, which switches off if a phone is set to reduce motion.
+- **Vote and quest card reveals:** dramatic reveals that can each be switched on or off before the game.
+- **Game-over recap:** every quest's team and result, and what each Lady of the Lake check really found.
 
 ## How to play
 
@@ -89,18 +91,27 @@ There are two ways to play. Use a **hosted table** if everyone has a phone, or *
 1. **Host:** open the site, type your name and tap **Host a table**. If nobody has visited for a while, the server may take up to a minute to wake up.
 2. Send friends the invite link with **Copy** or **Share**, or read out the four-letter code.
 3. **Everyone else:** open the link or the site, type your name and tap **Join table**.
-4. **Host:** choose the roles in play, and tap **Remove** next to anyone who shouldn't be there. You need 5 to 10 players.
+4. **Host:** choose the roles in play and the table options, and tap **Remove** next to anyone who shouldn't be there. You need 5 to 10 players. Use the arrows next to each name to match where people are sitting, because leadership passes down the list.
 5. **Host:** tap **Deal roles and start**. If too many evil roles are on, the page tells you to switch one off.
+
+### Table options
+
+These are set in the lobby or on the one-device setup screen, and both are on by default.
+
+| Option | On | Off |
+|---|---|---|
+| **Vote reveal** | When the last vote is in, everyone gets a full-screen reveal of who approved and who rejected. | The game moves straight on, and votes are only listed in the vote record. |
+| **Quest card reveal** | After each quest, the cards turn over one at a time, so nobody knows the result until the end. | The result appears on the quest track straight away. |
 
 ### Hosted table: during the game
 
-- **Your role:** tap **Show** when nobody can see your screen, and **Hide** afterwards.
+- **Your role:** tap **Reveal my role** when nobody can see your screen, and **Hide my role** afterwards. It only changes when you tap it.
 - **Leader:** tap names to pick the team, then tap **Propose this team**.
-- **Voting:** tap **Approve** or **Reject**. You can change your vote until the last one is in.
-- **Quest cards:** team members tap **Success** or **Fail**. Everyone sees both buttons, so nobody can guess your side from your screen, but a good player tapping Fail just gets a reminder to play Success.
-- **Lady of the Lake and Assassin:** when it's your turn, tap a name and confirm. The Lady's answer appears under your role.
-- **The table:** the seat list shows the leader, the team and who has voted. The vote record shows every past vote. Leadership passes down the seat list, which is in the order people joined.
-- **Game over:** all roles are revealed. The host taps **New game, same table** to play again.
+- **Voting:** tap **Approve** or **Reject**. You can change your vote until the last one is in. With the vote reveal on, everyone then sees all the votes together.
+- **Quest cards:** team members tap **Success** or **Fail**. Everyone sees both buttons, so nobody can guess your side from your screen, but a good player tapping Fail just gets a reminder to play Success. With the quest card reveal on, the cards then turn over one at a time.
+- **Lady of the Lake and Assassin:** when it's your turn, tap a name and confirm. The Lady's answer stays with your role, so reveal your role to read it.
+- **The table:** the seat list shows the leader, the team and who has voted. The vote record shows every past vote. Leadership passes down the seat list, which is in the order the host set in the lobby.
+- **Game over:** all roles are revealed, with a recap of every quest. The host taps **New game, same table** to play again.
 
 ### Hosted table: if something goes wrong
 
@@ -108,6 +119,7 @@ There are two ways to play. Use a **hosted table** if everyone has a phone, or *
 - **Closed the browser:** open the site again on the same phone and you get your seat back.
 - **Dead phone or different device:** open the invite link, join with exactly the same name, and the host taps **Let back in**. A private or incognito window also needs this if it was closed.
 - **Host gone:** the first connected player gets the host's buttons until the host returns.
+- **Game stuck:** if a player has gone for good, the host can tap **End game**. There is no winner, all roles are revealed, and you can start a new game.
 - **Server restart:** the game comes back when phones reconnect. Keep the page open and give it a moment.
 - **Joining late:** you can watch the game in progress, and play once the host starts a new one.
 - **Leaving:** tap **Leave**. During a game your seat stays open, so you can come back.
@@ -115,7 +127,7 @@ There are two ways to play. Use a **hosted table** if everyone has a phone, or *
 ### One device
 
 1. Tap **Play on one device**. Set the number of players and enter names in seating order, going round the table.
-2. Choose the roles and tap **Deal roles**.
+2. Choose the roles and the table options, then tap **Deal roles**.
 3. Pass the phone round. Each player taps **Show my role**, reads it while others look away, then taps **Hide and pass on**.
 4. **Team:** after discussion, the leader taps names and **Propose this team**.
 5. **Vote:** on the count of three, everyone shows thumbs up or thumbs down. Tap each player who showed thumbs down, then **Record vote**.
@@ -190,6 +202,10 @@ You will also see a warning that `TABLE_KEY` is not set. The game works fine wit
 Every push to `main` makes Render redeploy automatically, which restarts the server. Games in progress should come back when phones reconnect, but it's still best not to push during a game.
 
 To push a change that doesn't affect the site, such as editing this file, put `[skip render]` in the commit message and Render won't redeploy.
+
+### Link previews
+
+The preview shown when you share the link comes from the `og:` tags at the top of `public/index.html`. They contain this site's address, so change them if you deploy somewhere else.
 
 ### Limits of the free plan
 

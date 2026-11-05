@@ -11,7 +11,7 @@ const E = require("./public/game.js");
 const PORT = process.env.PORT || 3000;
 const MAX_TABLES = 500;
 const IDLE_MS = 6 * 60 * 60 * 1000; /* tables with nobody connected are cleared after 6 hours */
-const DEFAULT_CFG = { merlin: true, percival: true, morgana: true, mordred: false, oberon: false, lady: false };
+const DEFAULT_CFG = { merlin: true, percival: true, morgana: true, mordred: false, oberon: false, lady: false, voteReveal: true, cardReveal: true };
 /* Saved tables are sealed with this key. Without TABLE_KEY a random key is used, so tables are lost on restart. */
 const KEY = crypto.createHash("sha256").update(process.env.TABLE_KEY || crypto.randomBytes(32)).digest();
 if (!process.env.TABLE_KEY) console.warn("TABLE_KEY is not set: tables will not survive a server restart.");
@@ -225,6 +225,20 @@ io.on("connection", socket => {
       if (s && s.data.pid === pid) { detach(s); s.emit("left", { msg: "The host removed you from the table." }); }
     }
     broadcast(c.t);
+  });
+
+  socket.on("seat", (d = {}) => {
+    const c = ctx();
+    if (!c || !c.isHost || c.G.phase !== "lobby" || !Number.isInteger(d.i) || (d.d !== 1 && d.d !== -1)) return;
+    const s = c.G.seats, j = d.i + d.d;
+    if (d.i < 0 || d.i >= s.length || j < 0 || j >= s.length) return;
+    [s[d.i], s[j]] = [s[j], s[d.i]];
+    broadcast(c.t);
+  });
+
+  socket.on("end", () => {
+    const c = ctx();
+    if (c && c.isHost && E.endGame(c.G)) broadcast(c.t);
   });
 
   socket.on("again", () => {

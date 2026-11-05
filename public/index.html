@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Round Table</title>
 <meta name="description" content="Avalon for 5 to 10 players. Everyone joins on their own phone and sees only their own role.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Round Table">
+<meta property="og:title" content="Join the Round Table">
+<meta property="og:description" content="Play Avalon together, each on your own phone. Who at the table can you trust?">
+<meta property="og:url" content="https://round-table-le0j.onrender.com/">
+<meta property="og:image" content="https://round-table-le0j.onrender.com/images/hero.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="538">
+<meta property="og:image:alt" content="The Last Sleep of Arthur in Avalon, painting by Edward Burne-Jones">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d0a08">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23151c2a'/%3E%3Cpath d='M6 22 7.5 11l5 4.5L16 8l3.5 7.5 5-4.5L26 22Z' fill='%23d8b46c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -172,6 +182,36 @@ th{font-family:var(--display);font-size:.6rem;letter-spacing:.08em;text-transfor
 .guide-role .side{font-size:.56rem;margin:2px 0 4px}
 .guide-role p:last-child{font-size:.92rem;line-height:1.3}
 .guide-role .portrait{flex:none;width:72px;margin:0;outline:0}
+/* Vote and quest card reveals */
+.sheet{position:fixed;inset:0;z-index:20;display:flex;padding:16px;overflow:auto;background:rgba(8,6,4,.9)}
+.sheet>.panel{margin:auto;width:100%;max-width:520px}
+.vrows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.vrow{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:3px;overflow-wrap:anywhere}
+.vrow.yes{background:var(--good-soft);border-color:var(--good-line)} .vrow.yes strong{color:var(--good)}
+.vrow.no{background:var(--evil-soft);border-color:var(--evil-line)} .vrow.no strong{color:var(--evil)}
+.qcards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;perspective:900px}
+.qcard{width:84px;height:118px}
+.qinner{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.qface{position:absolute;inset:0;display:grid;place-items:center;border-radius:5px;border:2px solid var(--gold-deep);font-family:var(--display);font-weight:700;font-size:.72rem;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.qface.ok{background:linear-gradient(180deg,#2c5a97,var(--good-solid));border-color:var(--good-line);color:var(--on-solid)}
+.qface.fail{background:linear-gradient(180deg,#ab2433,var(--evil-solid));border-color:#d0606b;color:var(--on-solid)}
+.qback{transform:rotateY(180deg);background:radial-gradient(circle,#3a2d21,#17110c);border-color:var(--gold)}
+.tally{font-family:var(--display);font-weight:700;text-align:center;font-size:1rem}
+.tally.yes{color:var(--good)} .tally.no{color:var(--evil)}
+@keyframes cardFlip{from{transform:rotateY(180deg)}to{transform:rotateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet.run{animation:fadeIn .3s ease-out both}
+.sheet.run>.panel{animation:winIn .45s ease-out both}
+.tog.pop{animation:pop .3s ease-out}
+.panel.note-in{animation:unfurl .35s ease-out both;transform-origin:top}
+.enter .chronicle li{animation:rise .5s ease-out both;animation-delay:.3s}
+.enter .chronicle li:nth-child(2){animation-delay:.45s} .enter .chronicle li:nth-child(3){animation-delay:.6s} .enter .chronicle li:nth-child(4){animation-delay:.75s} .enter .chronicle li:nth-child(5){animation-delay:.9s}
+.sheet.run .vrow{animation:rise .35s ease-out both;animation-delay:calc(var(--d)*.2s + .2s)}
+.sheet.vote.run .tally{animation:winIn .5s ease-out both;animation-delay:calc(var(--n)*.2s + .4s)}
+.sheet.run .qinner{animation:cardFlip .6s ease-out both;animation-delay:calc(var(--d)*.9s + .5s)}
+.sheet.cards.run .tally{animation:winIn .5s ease-out both;animation-delay:calc(var(--n)*.9s + .8s)}
+.name-good{color:var(--good);font-weight:700} .name-evil{color:var(--evil);font-weight:700}
+.seat-move{display:inline-flex;gap:4px}
 /* Motion: fx() in the script adds these classes only to what changed */
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes unfurl{from{opacity:0;transform:scaleY(.4)}to{opacity:1;transform:none}}
@@ -224,6 +264,10 @@ const TOGGLES = [
   ["oberon", "Oberon", "Evil, but unknown to the rest of evil, and blind to them."],
   ["lady", "Lady of the Lake", `${LADY_MIN} or more players. After quests 2, 3 and 4, the holder secretly checks one player's loyalty, then passes the card to them.`]
 ];
+const OPTIONS = [
+  ["voteReveal", "Vote reveal", "On: when the last vote is in, everyone gets a full-screen reveal of who approved and who rejected. Off: the game moves straight on, and votes are only listed in the vote record."],
+  ["cardReveal", "Quest card reveal", "On: after each quest, the cards turn over one at a time, so nobody knows the result until the end. Off: the result appears on the quest track straight away."]
+];
 const ROLE_ART = { M: "merlin", P: "percival", L: "servant", A: "assassin", G: "morgana", D: "mordred", O: "oberon", E: "minion" };
 /* Loyal Servants and Minions each have several portraits, numbered from 1 */
 const artFile = (r, art) => `/images/role-${ROLE_ART[r]}${r === "L" || r === "E" ? `-${(art || 0) + 1}` : ""}.jpg`;
@@ -247,10 +291,10 @@ ls.set("rt.pids", JSON.stringify([PID, ...prevPids().filter(p => p !== PID)].sli
 const joinMsg = code => ({ code, name: S.name, pid: PID, prev: prevPids(), snap: ls.get("rt.snap.code") === code ? ls.get("rt.snap") : null });
 function forgetTable() { ls.del("rt.code"); ls.del("rt.snap"); ls.del("rt.snap.code"); }
 
-const urlCode = (new URLSearchParams(location.search).get("t") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+let urlCode = (new URLSearchParams(location.search).get("t") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const S = { mode: "home", name: ls.get("rt.name") || "", joinCode: urlCode, err: "", note: "", connected: false, showRole: false,
-  V: null, pick: new Set(), lastPh: null, copied: false, confirm: null, joining: "", ladyN: 0 };
-const LS = { count: 7, names: [], cfg: { merlin: true, percival: true, morgana: true, mordred: false, oberon: false, lady: false }, G: null, stage: null, pick: new Set(), rej: new Set() };
+  V: null, pick: new Set(), lastPh: null, copied: false, confirm: null, joining: "" };
+const LS = { count: 7, names: [], cfg: { merlin: true, percival: true, morgana: true, mordred: false, oberon: false, lady: false, voteReveal: true, cardReveal: true }, G: null, stage: null, pick: new Set(), rej: new Set() };
 
 let wakeLock = null;
 function wake() { try { if (navigator.wakeLock && !wakeLock) navigator.wakeLock.request("screen").then(l => { wakeLock = l; l.addEventListener("release", () => wakeLock = null); }).catch(() => {}); } catch (e) {} }
@@ -262,14 +306,13 @@ if (socket) {
   socket.on("connect", () => {
     S.connected = true;
     const saved = ls.get("rt.code");
-    if (S.mode !== "local" && saved && S.name) { S.mode = "online"; S.joining = saved; socket.emit("join", joinMsg(saved)); }
+    if (S.mode !== "local" && saved && S.name && (!urlCode || urlCode === saved)) { /* an invite to another table wins over the saved one */ S.mode = "online"; S.joining = saved; socket.emit("join", joinMsg(saved)); }
     render();
   });
   socket.on("disconnect", () => { S.connected = false; render(); });
   socket.on("state", v => {
     if (S.mode === "local") return;
-    if (S.V && v.ladySaw.length > S.ladyN) S.showRole = true; /* the holder just checked someone: show them the answer */
-    S.ladyN = v.ladySaw.length;
+    if (urlCode && urlCode !== v.st.code) { urlCode = ""; history.replaceState(null, "", location.pathname); } /* so a reconnect returns to this table */
     S.V = v; S.mode = "online"; S.joining = ""; S.err = "";
     ls.set("rt.code", v.st.code); ls.set("rt.snap", v.snap); ls.set("rt.snap.code", v.st.code);
     if (v.st.ph !== S.lastPh) { S.lastPh = v.st.ph; S.pick = new Set(); S.note = ""; }
@@ -298,8 +341,8 @@ function compText(n, cfg) {
   const grp = list => { const c = {}; list.forEach(x => c[x] = (c[x] || 0) + 1); return Object.entries(c).map(([k, v]) => v > 1 ? `${v} ${ROLE[k].short}s` : ROLE[k].short).join(", "); };
   return `${n} players: ${r.good} good (${grp(r.list.filter(x => !isEvil(x)))}) against ${r.evil} evil (${grp(r.list.filter(isEvil))}).${cfg.lady && n < LADY_MIN ? ` Lady of the Lake needs ${LADY_MIN} or more, so it will not be used.` : ""}`;
 }
-function roleToggles(cfg, action) {
-  return `<div class="togs">${TOGGLES.map(([k, l, d]) => {
+function roleToggles(cfg, action, list = TOGGLES) {
+  return `<div class="togs">${list.map(([k, l, d]) => {
     const on = !!cfg[k];
     if (!action) return `<div class="tog ${on ? "on" : ""}"><span class="tog-h"><span class="box"></span>${l}${on ? "" : ' <span class="muted small">(off)</span>'}</span><span class="tog-d">${d}</span></div>`;
     const dis = k === "percival" && !cfg.merlin;
@@ -343,6 +386,7 @@ function seatRows(st, o) {
     if (st.phase === "over" && st.reveal) { const r = st.reveal[i]; b.push(`<span class="badge ${isEvil(r) ? "evil" : "good"}">${ROLE[r].short}</span>`); }
     if (st.phase === "over" && st.kill === i) b.push(`<span class="badge evil">Named as Merlin</span>`);
     if (o.removable && i !== o.me && i !== o.hostSeat) b.push(`<button class="btn ghost xs" data-a="kick" data-i="${i}">Remove</button>`);
+    if (o.movable) b.push(`<span class="seat-move"><button class="btn ghost xs" data-a="seat" data-i="${i}" data-d="-1" aria-label="Move ${esc(nm)} up" ${i === 0 ? "disabled" : ""}>&#9650;</button><button class="btn ghost xs" data-a="seat" data-i="${i}" data-d="1" aria-label="Move ${esc(nm)} down" ${i === st.names.length - 1 ? "disabled" : ""}>&#9660;</button></span>`);
     const inner = `${can ? `<span class="check">${o.pick.has(i) ? (o.rejMode ? "✗" : "✓") : ""}</span>` : `<span class="num">${i + 1}</span>`}<span class="nm">${esc(nm)}${i === o.me ? ' <span class="you">(you)</span>' : ""}</span>${b.join("")}`;
     if (can) return `<li><button class="seat ${o.pick.has(i) ? (o.rejMode ? "rej" : "picked") : ""}" data-a="${o.pickAction}" data-i="${i}" aria-pressed="${o.pick.has(i)}">${inner}</button></li>`;
     return `<li class="seat">${inner}</li>`;
@@ -359,6 +403,19 @@ function voteRecord(st) {
   }).join("");
   return `<section class="panel"><h2>Vote record</h2><ol class="hist">${rows}</ol></section>`;
 }
+/* The whole game at a glance once the roles are out */
+function chronicleHTML(st) {
+  if (st.phase !== "over" || !st.reveal || !st.results.length) return "";
+  const nm = i => `<span class="name-${isEvil(st.reveal[i]) ? "evil" : "good"}">${esc(st.names[i])}</span>`;
+  const rows = st.results.map((r, q) => {
+    const tries = st.hist.filter(x => x[0] === q), team = tries.filter(x => x[4]).pop(), rejected = tries.length - (team ? 1 : 0), lady = st.ladyLog[q - 1];
+    return `<li><div class="row between"><span class="eyebrow">Quest ${q + 1}</span><span class="badge ${r.ok ? "good" : "evil"}">${r.ok ? "Succeeded" : "Failed"} &middot; ${r.f} Fail${r.f === 1 ? "" : "s"}</span></div>
+      ${team ? `<p>${idxs(team[2]).map(nm).join(", ")}</p>` : ""}
+      ${rejected ? `<p class="muted small">${rejected} team${rejected === 1 ? " was" : "s were"} rejected first.</p>` : ""}
+      ${lady ? `<p class="small">Lady of the Lake: ${nm(lady[0])} checked ${nm(lady[1])}, who was ${isEvil(st.reveal[lady[1]]) ? "evil" : "good"}.</p>` : ""}</li>`;
+  }).join("");
+  return `<section class="panel chronicle"><h2>How the game went</h2><p class="muted small">Blue names were good, red names were evil.</p><ol class="hist">${rows}</ol></section>`;
+}
 function ladyRecord(st) {
   if (!st.ladyLog.length) return "";
   return `<section class="panel"><h2>Lady of the Lake</h2>${st.ladyLog.map(([a, b]) => `<p>${esc(st.names[a])} checked ${esc(st.names[b])}.</p>`).join("")}</section>`;
@@ -374,9 +431,9 @@ function roleBody(sec, st, hideBtn) {
     <div class="portrait"><img src="${artFile(sec.r, sec.art)}" alt="Portrait for ${R.name}" width="480" height="600" decoding="sync"></div><h2>${R.name}</h2><p>${R.blurb}</p>${know ? `<div class="know">${know}</div>` : ""}</section>`;
 }
 function roleCard(V) {
-  if (!S.showRole) return `<section class="panel"><div class="row between"><div><p class="eyebrow">Your role</p><p class="muted small">Hidden. Check it when nobody can see your screen.</p></div><button class="btn ghost" data-a="role">Show</button></div></section>`;
+  if (!S.showRole) return `<section class="panel"><div class="row between"><div><p class="eyebrow">Your role</p><p class="muted small">Hidden. Reveal it only when nobody can see your screen.${V.ladySaw.length ? " Your Lady of the Lake answers are with it." : ""}</p></div><button class="btn ghost" data-a="role">Reveal my role</button></div></section>`;
   const saw = V.ladySaw.length ? `<section class="panel"><p class="eyebrow">Lady of the Lake · only you can see this</p>${V.ladySaw.map(([t, e]) => `<p><strong>${esc(V.st.names[t])}</strong> is ${e ? "evil" : "good"}.</p>`).join("")}</section>` : "";
-  return roleBody(V.sec, V.st, `<button class="btn ghost sm" data-a="role">Hide</button>`) + saw;
+  return roleBody(V.sec, V.st, `<button class="btn ghost sm" data-a="role">Hide my role</button>`) + saw;
 }
 function topBar(right, sub) { return `<header class="bar"><div><p class="ttl">Round Table</p><p class="muted small">${sub}</p></div><div class="row">${right}</div></header>`; }
 function inviteLink(code) { return location.origin + location.pathname + "?t=" + code; }
@@ -440,27 +497,29 @@ function howToUseHTML() {
     <ol><li><strong>Host:</strong> open the site, type your name and tap <strong>Host a table</strong>. If nobody has visited for a while, the server may take up to a minute to wake up.</li>
     <li>Send friends the invite link with <strong>Copy</strong> or <strong>Share</strong>, or read out the four-letter code.</li>
     <li><strong>Everyone else:</strong> open the link or the site, type your name and tap <strong>Join table</strong>.</li>
-    <li><strong>Host:</strong> choose the roles in play, and tap <strong>Remove</strong> next to anyone who shouldn't be there. You need 5 to 10 players.</li>
+    <li><strong>Host:</strong> choose the roles in play and the table options, and tap <strong>Remove</strong> next to anyone who shouldn't be there. You need 5 to 10 players.</li>
+    <li><strong>Host:</strong> use the arrows next to each name to match where people are sitting, because leadership passes down the list.</li>
     <li><strong>Host:</strong> tap <strong>Deal roles and start</strong>. If too many evil roles are on, the page tells you to switch one off.</li></ol>
     <h3>Hosted table: during the game</h3>
-    <ul><li><strong>Your role:</strong> tap <strong>Show</strong> when nobody can see your screen, and <strong>Hide</strong> afterwards.</li>
+    <ul><li><strong>Your role:</strong> tap <strong>Reveal my role</strong> when nobody can see your screen, and <strong>Hide my role</strong> afterwards. It only changes when you tap it.</li>
     <li><strong>Leader:</strong> tap names to pick the team, then tap <strong>Propose this team</strong>.</li>
-    <li><strong>Voting:</strong> tap <strong>Approve</strong> or <strong>Reject</strong>. You can change your vote until the last one is in.</li>
-    <li><strong>Quest cards:</strong> team members tap <strong>Success</strong> or <strong>Fail</strong>. Everyone sees both buttons, so nobody can guess your side from your screen, but a good player tapping Fail just gets a reminder to play Success.</li>
-    <li><strong>Lady of the Lake and Assassin:</strong> when it's your turn, tap a name and confirm. The Lady's answer appears under your role.</li>
-    <li><strong>The table:</strong> the seat list shows the leader, the team and who has voted. The vote record shows every past vote. Leadership passes down the seat list, which is in the order people joined.</li>
-    <li><strong>Game over:</strong> all roles are revealed. The host taps <strong>New game, same table</strong> to play again.</li></ul>
+    <li><strong>Voting:</strong> tap <strong>Approve</strong> or <strong>Reject</strong>. You can change your vote until the last one is in. With the vote reveal on, everyone then sees all the votes together.</li>
+    <li><strong>Quest cards:</strong> team members tap <strong>Success</strong> or <strong>Fail</strong>. Everyone sees both buttons, so nobody can guess your side from your screen, but a good player tapping Fail just gets a reminder to play Success. With the quest card reveal on, the cards then turn over one at a time.</li>
+    <li><strong>Lady of the Lake and Assassin:</strong> when it's your turn, tap a name and confirm. The Lady's answer stays with your role, so reveal your role to read it.</li>
+    <li><strong>The table:</strong> the seat list shows the leader, the team and who has voted. The vote record shows every past vote. Leadership passes down the seat list, which is in the order the host set in the lobby.</li>
+    <li><strong>Game over:</strong> all roles are revealed, with a recap of every quest. The host taps <strong>New game, same table</strong> to play again.</li></ul>
     <h3>Hosted table: if something goes wrong</h3>
     <ul><li><strong>Lost signal or locked phone:</strong> the page reconnects by itself when it can.</li>
     <li><strong>Closed the browser:</strong> open the site again on the same phone and you get your seat back.</li>
     <li><strong>Dead phone or different device:</strong> open the invite link, join with exactly the same name, and the host taps <strong>Let back in</strong>. A private window also needs this if it was closed.</li>
     <li><strong>Host gone:</strong> the first connected player gets the host's buttons until the host returns.</li>
+    <li><strong>Game stuck:</strong> if a player has gone for good, the host can tap <strong>End game</strong>. There is no winner, all roles are revealed, and you can start a new game.</li>
     <li><strong>Server restart:</strong> the game comes back when phones reconnect. Keep the page open and give it a moment.</li>
     <li><strong>Joining late:</strong> you can watch the game in progress, and play once the host starts a new one.</li>
     <li><strong>Leaving:</strong> tap <strong>Leave</strong>. During a game your seat stays open, so you can come back.</li></ul>
     <h3>One device</h3>
     <ol><li>Tap <strong>Play on one device</strong>. Set the number of players and enter names in seating order, going round the table.</li>
-    <li>Choose the roles and tap <strong>Deal roles</strong>.</li>
+    <li>Choose the roles and the table options, then tap <strong>Deal roles</strong>.</li>
     <li>Pass the phone round. Each player taps <strong>Show my role</strong>, reads it while others look away, then taps <strong>Hide and pass on</strong>.</li>
     <li><strong>Team:</strong> after discussion, the leader taps names and <strong>Propose this team</strong>.</li>
     <li><strong>Vote:</strong> on the count of three, everyone shows thumbs up or thumbs down. Tap each player who showed thumbs down, then <strong>Record vote</strong>.</li>
@@ -489,12 +548,15 @@ function renderHome() {
 function renderOnline() {
   const V = S.V, code = V ? V.st.code : S.joining;
   const leaveBtn = `<button class="btn ghost sm" data-a="leave-ask">Leave</button>`;
-  let out = topBar(leaveBtn, `Table ${esc(code)}${V && V.isHost ? " · you are hosting" : ""}`);
+  const canEnd = V && V.isHost && V.st.phase !== "lobby" && V.st.phase !== "over";
+  const endBtn = canEnd ? `<button class="btn ghost sm" data-a="end-ask">End game</button>` : "";
+  let out = topBar(endBtn + leaveBtn, `Table ${esc(code)}${V && V.isHost ? " · you are hosting" : ""}`);
   if (S.confirm === "leave") out += `<section class="panel note"><p>${V && V.st.phase !== "lobby" && V.me >= 0 ? "Leave this game? Your seat stays open, and you can rejoin with the same name." : "Leave this table?"}</p><div class="row"><button class="btn evil" data-a="leave">Leave</button><button class="btn ghost" data-a="leave-no">Stay</button></div></section>`;
+  if (S.confirm === "end" && canEnd) out += `<section class="panel note"><p>End this game for everyone? There will be no winner, and all roles will be revealed.</p><div class="row"><button class="btn evil" data-a="end">End game</button><button class="btn ghost" data-a="leave-no">Keep playing</button></div></section>`;
   if (!S.connected) out += `<p class="banner evilb">Connection lost. Reconnecting…</p>`;
   if (S.err) out += `<p class="err">${esc(S.err)}</p>`;
   if (!V) return out + `<section class="panel"><h2>Joining table ${esc(code)}…</h2></section>`;
-  if (V.me < 0 && V.st.phase !== "lobby") return out + `<section class="panel"><h2>A game is already under way</h2><p class="muted">${V.asking ? "The host has been asked to let you back into your seat. Keep this page open." : "You're watching. You can play in the next game once the host deals again. If you were playing on another device, leave and join again with exactly the same name, and the host can let you back in."}</p></section>` + boardTop(V.st) + seatPanel(V.st, { me: -1, online: V.online }) + voteRecord(V.st) + guideHTML();
+  if (V.me < 0 && V.st.phase !== "lobby") return out + `<section class="panel"><h2>A game is already under way</h2><p class="muted">${V.asking ? "The host has been asked to let you back into your seat. Keep this page open." : "You're watching. You can play in the next game once the host deals again. If you were playing on another device, leave and join again with exactly the same name, and the host can let you back in."}</p></section>` + boardTop(V.st) + chronicleHTML(V.st) + seatPanel(V.st, { me: -1, online: V.online }) + voteRecord(V.st) + guideHTML();
   return out + (V.st.phase === "lobby" ? renderLobby(V) : renderGame(V)) + guideHTML();
 }
 function renderLobby(V) {
@@ -503,9 +565,11 @@ function renderLobby(V) {
     <p class="muted small">Send friends the link below, or have them open this site and type the code.</p>
     <div class="row"><input id="invite" class="field grow" readonly value="${esc(link)}" aria-label="Invite link"><button class="btn ghost" data-a="copy">${S.copied ? "Copied" : "Copy"}</button>${navigator.share ? '<button class="btn ghost" data-a="share">Share</button>' : ""}</div></section>
   <section class="panel"><div class="row between"><h2>At the table</h2><span class="muted tnum">${n} of 10</span></div>
-    ${seatRows(st, { me: V.me, online: V.online, hostSeat: V.hostSeat, removable: V.isHost })}
+    ${seatRows(st, { me: V.me, online: V.online, hostSeat: V.hostSeat, removable: V.isHost, movable: V.isHost })}
+    ${V.isHost ? '<p class="muted small">Leadership passes down this list. Use the arrows to match where people are sitting.</p>' : ""}
     ${n < 5 ? `<p class="muted small">Waiting for ${5 - n} more to reach the minimum of 5.</p>` : ""}</section>
   <section class="panel"><h2>Roles in play</h2>${roleToggles(st.cfg, V.isHost ? "cfg" : null)}<p class="muted">${esc(compText(n, st.cfg))}</p></section>
+  <section class="panel"><h2>Table options</h2>${roleToggles(st.cfg, V.isHost ? "cfg" : null, OPTIONS)}</section>
   ${V.isHost ? `<button class="btn" data-a="start" ${ok ? "" : "disabled"}>Deal roles and start</button>${n >= 5 && rs.err ? `<p class="err">${esc(rs.err)}</p>` : ""}` : `<p class="muted center">The host starts the game once everyone is in.</p>`}`;
 }
 function renderGame(V) {
@@ -565,12 +629,12 @@ function renderGame(V) {
         <p class="muted">Only ${nm(st.lady)} learns the answer. The card then passes to the player they check.</p></section>`;
     }
   } else if (st.phase === "over") {
-    panel = `<section class="panel win ${st.winner}"><p class="eyebrow">Game over</p><h2>${st.winner === "good" ? "Good wins" : "Evil wins"}</h2><p>${esc(st.why)}</p>
+    panel = `<section class="panel win ${st.winner}"><p class="eyebrow">Game over</p><h2>${st.winner ? (st.winner === "good" ? "Good wins" : "Evil wins") : "Game ended"}</h2><p>${esc(st.why)}</p>
       ${V.isHost ? '<button class="btn" data-a="again">New game, same table</button>' : '<p class="muted small">Roles are revealed below. The host can deal a new game.</p>'}</section>`;
   }
   const asks = V.claims.map(i => `<section class="panel note"><p><strong>${nm(i)}</strong> is asking for their seat back from a new device. Only let them in if it is really them.</p>
     <div class="row"><button class="btn" data-a="claim-ok" data-i="${i}">Let back in</button><button class="btn ghost" data-a="claim-no" data-i="${i}">Decline</button></div></section>`).join("");
-  return asks + boardTop(st) + panel + (V.sec ? roleCard(V) : "") + (tableIn ? "" : seatPanel(st, o)) + ladyRecord(st) + voteRecord(st);
+  return asks + boardTop(st) + panel + (V.sec ? roleCard(V) : "") + chronicleHTML(st) + (tableIn ? "" : seatPanel(st, o)) + ladyRecord(st) + voteRecord(st);
 }
 
 /* ---------------- one device ---------------- */
@@ -586,6 +650,7 @@ function renderLocal() {
       <p class="muted small">Enter names in seating order, going round the table.</p>
       <div class="names">${range(n).map(i => `<input id="ln${i}" data-ln="${i}" class="field" maxlength="16" placeholder="Player ${i + 1}" value="${esc(LS.names[i] || "")}">`).join("")}</div></section>
     <section class="panel"><h2>Roles in play</h2>${roleToggles(LS.cfg, "l-cfg")}<p class="muted">${esc(compText(n, LS.cfg))}</p></section>
+    <section class="panel"><h2>Table options</h2>${roleToggles(LS.cfg, "l-cfg", OPTIONS)}</section>
     <button class="btn" data-a="l-start" ${err ? "disabled" : ""}>Deal roles</button>` + guideHTML();
   }
   const st = publicState(G), n = st.names.length, nm = i => esc(st.names[i]), stg = LS.stage;
@@ -630,10 +695,10 @@ function renderLocal() {
       ${seatRows(st, { me: -1, pickable: true, pick: LS.pick, pickAction: "pick1", locked: ladyLocked(st) })}
       <button class="btn" data-a="l-lady" ${LS.pick.size === 1 ? "" : "disabled"}>Check this player</button></section>`;
   } else if (st.phase === "over") {
-    panel = `<section class="panel win ${st.winner}"><p class="eyebrow">Game over</p><h2>${st.winner === "good" ? "Good wins" : "Evil wins"}</h2><p>${esc(st.why)}</p>
+    panel = `<section class="panel win ${st.winner}"><p class="eyebrow">Game over</p><h2>${st.winner ? (st.winner === "good" ? "Good wins" : "Evil wins") : "Game ended"}</h2><p>${esc(st.why)}</p>
       <div class="row"><button class="btn" data-a="l-again">Play again</button></div></section>`;
   }
-  return head + boardTop(st) + panel + (tableIn ? "" : seatPanel(st, { me: -1 })) + ladyRecord(st) + voteRecord(st) + guideHTML();
+  return head + boardTop(st) + panel + chronicleHTML(st) + (tableIn ? "" : seatPanel(st, { me: -1 })) + ladyRecord(st) + voteRecord(st) + guideHTML();
 }
 function localAfter() {
   const G = LS.G;
@@ -677,10 +742,14 @@ function handle(a, d) {
     case "share": navigator.share({ title: "Round Table", text: `Join my Avalon table. Code ${S.V.st.code}`, url: inviteLink(S.V.st.code) }).catch(() => {}); return;
     case "leave-ask": S.confirm = "leave"; break;
     case "leave-no": S.confirm = null; break;
+    case "end-ask": S.confirm = "end"; break;
+    case "end": S.confirm = null; socket.emit("end"); break;
+    case "reveal-next": R.q.shift(); break;
     case "leave": S.confirm = null; if (socket) socket.emit("leave"); forgetTable(); S.V = null; S.joinCode = ""; S.mode = "home"; history.replaceState(null, "", location.pathname); break;
     case "cfg": socket.emit("cfg", { k: d.k }); return;
     case "start": socket.emit("start"); return;
     case "kick": socket.emit("kick", { i: +d.i }); return;
+    case "seat": socket.emit("seat", { i: +d.i, d: +d.d }); return;
     case "again": socket.emit("again"); return;
     case "pick": case "pick1": {
       const st = curSt(), pick = curPick(), i = +d.i;
@@ -734,13 +803,64 @@ function handle(a, d) {
   render();
   if (["l-show", "l-next", "l-start", "l-card", "l-record", "l-lady", "l-lady-done", "propose"].includes(a)) window.scrollTo(0, 0);
 }
+/* Vote and quest card reveals. Each phone notices new results itself, so nothing replays after a reload. */
+const R = { key: "", hist: 0, res: 0, q: [] };
+const revealState = () => S.mode === "online" && S.V ? S.V.st : S.mode === "local" && LS.G ? publicState(LS.G) : null;
+function noteReveals() {
+  const st = revealState();
+  if (!st || st.phase === "lobby") { R.key = ""; R.q = []; return; }
+  const key = S.mode + st.code, h = st.hist.length, res = st.results.length;
+  if (key !== R.key || h < R.hist || res < R.res) { Object.assign(R, { key, hist: h, res, q: [] }); return; }
+  if (h > R.hist && st.cfg.voteReveal) R.q.push({ k: "vote", h: st.hist[h - 1] });
+  if (res > R.res && st.cfg.cardReveal) {
+    const q = res - 1, team = st.hist.filter(x => x[0] === q && x[4]).pop();
+    R.q.push({ k: "cards", q, ok: st.results[q].ok, f: st.results[q].f, size: team ? idxs(team[2]).length : st.results[q].f });
+  }
+  R.hist = h; R.res = res;
+}
+/* The same order on every phone, so the table watches the same cards turn over. It says nothing about who played what. */
+function cardOrder(size, fails, seed) {
+  const cards = Array.from({ length: size }, (_, i) => i < fails);
+  let x = [...seed].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+  for (let i = size - 1; i > 0; i--) {
+    x = (Math.imul(x, 1664525) + 1013904223) >>> 0; /* the high bits are the well-mixed ones */
+    const j = Math.floor((x / 4294967296) * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  return cards;
+}
+function revealSheet() {
+  const it = R.q[0], st = revealState();
+  if (!it || !st) return "";
+  const run = it.ran ? "" : "run";
+  it.ran = true;
+  let body, n;
+  if (it.k === "vote") {
+    const [q, leader, tm, ym, ok] = it.h, names = st.names;
+    n = names.length;
+    const y = idxs(ym).filter(i => i < n).length;
+    body = `<p class="eyebrow">Quest ${q + 1} &middot; ${esc(names[leader])}'s team</p><h2>The votes are in</h2>
+      <p class="teamline">${idxs(tm).map(i => esc(names[i])).join(", ")}</p>
+      <ul class="vrows">${names.map((nm, i) => { const yes = (ym >> i) & 1; return `<li class="vrow ${yes ? "yes" : "no"}" style="--d:${i}"><span>${esc(nm)}</span><strong>${yes ? "Approve" : "Reject"}</strong></li>`; }).join("")}</ul>
+      <p class="tally ${ok ? "yes" : "no"}">${ok ? "Team approved" : "Team rejected"} ${y}&ndash;${n - y}</p>`;
+  } else {
+    n = it.size;
+    const cards = cardOrder(it.size, it.f, st.code + it.q);
+    body = `<p class="eyebrow">Quest ${it.q + 1}</p><h2>The cards are played</h2>
+      <div class="qcards">${cards.map((fail, i) => `<div class="qcard" style="--d:${i}"><div class="qinner"><div class="qface ${fail ? "fail" : "ok"}">${fail ? "Fail" : "Success"}</div><div class="qface qback" aria-hidden="true"></div></div></div>`).join("")}</div>
+      <p class="tally ${it.ok ? "yes" : "no"}">${it.ok ? "Quest succeeded" : "Quest failed"}: ${it.f} Fail card${it.f === 1 ? "" : "s"}${it.ok && it.f ? " (this quest needed two)" : ""}</p>`;
+  }
+  return `<div class="sheet ${it.k} ${run}" style="--n:${n}" role="dialog" aria-modal="true"><section class="panel">${body}<button class="btn" data-a="reveal-next">Continue</button></section></div>`;
+}
 /* The page is rebuilt on every update, so animations would replay on every vote. Compare with the last render and mark only what changed. */
-const FX = { key: null, role: false, done: null, seats: [], sel: "", err: "", timer: 0 };
+const FX = { key: null, role: false, done: null, seats: [], togs: null, notes: [], sel: "", err: "", timer: 0 };
 const fxKey = () => S.mode === "home" ? "home" : S.mode === "online" ? `on|${S.V ? S.V.st.ph : "joining"}` : `local|${LS.G ? LS.G.ph : "setup"}|${LS.stage ? [LS.stage.k, LS.stage.i, LS.stage.idx, LS.stage.shown].join() : ""}`;
 function fx() {
-  const app = document.getElementById("app"), key = fxKey(), same = key === FX.key;
-  FX.key = key;
+  const app = document.getElementById("app"), key = fxKey();
   app.classList.remove("enter");
+  if (R.q.length) { FX.key = null; return; } /* covered by a reveal: save the screen's animations until it closes */
+  const same = key === FX.key;
+  FX.key = key;
   if (!same) {
     void app.offsetWidth; /* restart the entrance if a new screen arrives during the last one */
     app.classList.add("enter");
@@ -756,6 +876,12 @@ function fx() {
   const rows = [...app.querySelectorAll(".seats .seat")], texts = rows.map(r => r.textContent);
   if (same) rows.forEach((r, i) => { if (FX.seats[i] !== undefined && FX.seats[i] !== texts[i]) r.classList.add("flash"); });
   FX.seats = texts;
+  const togs = [...app.querySelectorAll(".tog")], togOn = togs.map(t => t.getAttribute("aria-pressed") || t.classList.contains("on"));
+  if (same) togs.forEach((t, i) => { if (FX.togs && FX.togs[i] !== undefined && String(FX.togs[i]) !== String(togOn[i])) t.classList.add("pop"); });
+  FX.togs = togOn;
+  const notes = [...app.querySelectorAll(".panel.note")], noteTexts = notes.map(n => n.textContent);
+  notes.forEach((n, i) => { if (!FX.notes.includes(noteTexts[i])) n.classList.add("note-in"); });
+  FX.notes = noteTexts;
   const sel = app.querySelector(".btn.sel"), selText = sel ? sel.textContent : "";
   if (sel && selText !== FX.sel) sel.classList.add("pop");
   FX.sel = selText;
@@ -765,7 +891,8 @@ function fx() {
 }
 function render() {
   if (S.mode === "home") { const nm = document.getElementById("nm"), cd = document.getElementById("cd"); if (nm) S.name = nm.value; if (cd) S.joinCode = cd.value.toUpperCase().replace(/[^A-Z]/g, ""); }
-  document.getElementById("app").innerHTML = S.mode === "home" ? renderHome() : S.mode === "online" ? renderOnline() : renderLocal();
+  noteReveals();
+  document.getElementById("app").innerHTML = (S.mode === "home" ? renderHome() : S.mode === "online" ? renderOnline() : renderLocal()) + revealSheet();
   fx();
 }
 render();
