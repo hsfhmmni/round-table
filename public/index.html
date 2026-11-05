@@ -129,6 +129,7 @@ button.seat.rej{background:var(--evil-soft)}
 .role.good h2{color:#dfeafa} .role.evil h2{color:#f4a9b0}
 .side{font-family:var(--display);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.66rem}
 .role.good .side{color:var(--good)} .role.evil .side{color:var(--evil)}
+.role>.row{flex-wrap:nowrap} .role>.row .side{min-width:0} .role>.row .btn{flex:none} /* the label wraps, not the button */
 /* Portraits are ink drawings and paintings, so a duotone makes them one set: silver and navy for good, crimson and black for evil */
 .portrait{position:relative;isolation:isolate;align-self:center;width:min(100%,280px);aspect-ratio:4/5;overflow:hidden;border:1px solid;border-radius:3px;outline:1px solid;outline-offset:3px;margin:4px 0 6px;background:#0b0b0d}
 .portrait img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.12)}

@@ -2,6 +2,12 @@
 
 The notable changes in each version of Round Table.
 
+## 1.2.1 (2026-11-05)
+
+### Fixed
+
+- On phones, the **Hide my role** button no longer drops to its own line on evil role cards.
+
 ## 1.2.0 (2026-11-05)
 
 ### Added
