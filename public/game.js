@@ -20,6 +20,7 @@
   };
   const CFG_KEYS = ["merlin", "percival", "morgana", "mordred", "oberon", "lady"];
   const LADY_MIN = 7; /* the Lady of the Lake is only played with 7 or more */
+  const ART_COUNT = { L: 6, E: 4 }; /* a different portrait for every Loyal Servant and Minion, even at the largest table */
 
   const isEvil = r => !!ROLE[r] && ROLE[r].side === "evil";
   const needFails = (n, q) => (q === 3 && n >= 7) ? 2 : 1;
@@ -56,13 +57,16 @@
   }
 
   function newGame(code, cfg) {
-    return { code, gid: "", phase: "lobby", ph: 1, seats: [], cfg, leader: 0, quest: 0, attempt: 0, team: [], votes: {}, cards: {}, results: [], hist: [], roles: [], winner: null, why: "", kill: null, lady: -1, ladyPast: [], ladyLog: [], ladySeen: [] };
+    return { code, gid: "", phase: "lobby", ph: 1, seats: [], cfg, leader: 0, quest: 0, attempt: 0, team: [], votes: {}, cards: {}, results: [], hist: [], roles: [], winner: null, why: "", kill: null, lady: -1, ladyPast: [], ladyLog: [], ladySeen: [], art: [] };
   }
 
   function startGame(G) {
     const n = G.seats.length, rs = roleSet(n, G.cfg);
     if (rs.err) return rs.err;
     Object.assign(G, { gid: rid(8), roles: shuffle(rs.list.slice()), leader: rint(n), quest: 0, attempt: 0, team: [], votes: {}, cards: {}, results: [], hist: [], winner: null, why: "", kill: null, ladyPast: [], ladyLog: [], ladySeen: [], phase: "team" });
+    /* Shuffled from the whole pool, so a player's portrait says nothing about who else holds that role. */
+    const pool = { L: shuffle(range(ART_COUNT.L)), E: shuffle(range(ART_COUNT.E)) };
+    G.art = G.roles.map(r => pool[r] ? pool[r].pop() : 0);
     G.lady = (G.cfg.lady && n >= LADY_MIN) ? (G.leader + n - 1) % n : -1; /* starts with the seat before the first leader */
     G.ph++;
     return null;
@@ -158,6 +162,6 @@
     };
   }
 
-  const E = { GOODN, SIZES, ROLE, CFG_KEYS, LADY_MIN, isEvil, needFails, range, idxs, cleanName, rint, shuffle, rid, roleSet, knowledge, newGame, startGame, apply, publicState };
+  const E = { GOODN, SIZES, ROLE, CFG_KEYS, LADY_MIN, ART_COUNT, isEvil, needFails, range, idxs, cleanName, rint, shuffle, rid, roleSet, knowledge, newGame, startGame, apply, publicState };
   if (typeof module === "object" && module.exports) module.exports = E; else root.Avalon = E;
 })(typeof globalThis !== "undefined" ? globalThis : this);

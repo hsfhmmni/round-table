@@ -11,17 +11,119 @@ Avalon for 5 to 10 players, with a dark medieval look. Everyone opens one websit
 - **Games survive a server restart:** phones reconnect and the table comes back.
 - **Seat protection:** a name alone can't take someone's seat.
 - **One-phone mode:** pass a single phone round the table, with team votes by thumbs up or down.
-- **Public-domain artwork:** Arthurian paintings and illustrations, listed in [CREDITS.md](CREDITS.md).
+- **Public-domain artwork:** Arthurian paintings and illustrations, listed in [CREDITS.md](CREDITS.md). Every Loyal Servant and Minion at a table gets a different portrait.
+- **Built-in guides:** full rules and instructions on the home screen and during a game.
+- **Animations:** subtle motion when things change, which switches off if a phone is set to reduce motion.
 
-## Playing
+## How to play
 
-1. The host taps **Host a table** and shares the invite link (or reads out the code).
-2. Everyone opens the link, types their name and taps **Join table**.
-3. The host chooses roles and taps **Deal roles and start**. With 5 players, only two evil roles fit, and the page tells you if too many are switched on.
-4. If someone closes their browser mid-game, they open the site again on the same phone and get their seat back automatically. This doesn't work from a private or incognito window, which forgets the player once it closes.
-5. If someone's phone dies, they join from another device with **exactly the same name**, and the host taps **Let back in**. If the host is away, the first connected player gets that button.
+The same guide is on the website, on the home screen and during a game.
 
-The **Lady of the Lake** is off by default. After quests 2, 3 and 4, the holder secretly checks one player's loyalty, then the card passes to that player. Past holders can't be checked. Who checked whom is public, but only the holder sees the answer.
+### The game
+
+Arthur's loyal knights must complete three quests, but servants of Mordred hide among them. Good players don't know who to trust. Evil players know each other and try to get onto teams and wreck the quests. You can say anything you like and lie about anything. The one rule: never show anyone your screen.
+
+### Who wins
+
+- **Good wins** if three quests succeed and Merlin stays hidden (the Assassin names the wrong player).
+- **Evil wins** if any one of these happens: three quests fail, five team proposals in a row are rejected, or the Assassin correctly names Merlin after three successes.
+
+If Merlin is switched off there is no Assassin, so three successes win the game for good straight away.
+
+### Players and teams
+
+| Players | Good | Evil | Quest 1 | Quest 2 | Quest 3 | Quest 4 | Quest 5 |
+|---|---|---|---|---|---|---|---|
+| 5 | 3 | 2 | 2 | 3 | 2 | 3 | 3 |
+| 6 | 4 | 2 | 2 | 3 | 4 | 3 | 4 |
+| 7 | 4 | 3 | 2 | 3 | 3 | 4* | 4 |
+| 8 | 5 | 3 | 3 | 4 | 4 | 5* | 5 |
+| 9 | 6 | 3 | 3 | 4 | 4 | 5* | 5 |
+| 10 | 6 | 4 | 3 | 4 | 4 | 5* | 5 |
+
+\* Needs two Fail cards to fail.
+
+### The roles
+
+Merlin, the Assassin, Percival and Morgana are on by default. Mordred and Oberon are extras the host can add. Every other seat is a Loyal Servant or a Minion.
+
+| Role | Side | In play | What they know and do |
+|---|---|---|---|
+| **Merlin** | Good | On by default | Sees who is evil, except Mordred, but not their exact roles. Must guide the table without being obvious, because the Assassin is hunting them. |
+| **Percival** | Good | On by default | Sees two players: one is Merlin, the other is Morgana, without being told which. Without Morgana, sees Merlin alone. Needs Merlin in play. |
+| **Loyal Servant of Arthur** | Good | Fills the good seats | Knows nothing except their own loyalty. |
+| **Assassin** | Evil | Comes with Merlin | Sees fellow evil players, except Oberon. If good completes three quests, names one player as Merlin. |
+| **Morgana** | Evil | On by default | Sees fellow evil players, except Oberon. Looks like Merlin to Percival. |
+| **Mordred** | Evil | Optional | Sees fellow evil players, except Oberon. Hidden from Merlin. |
+| **Oberon** | Evil | Optional | Sees nobody, and the other evil players can't see them. Merlin can still see them. |
+| **Minion of Mordred** | Evil | Fills the evil seats | Sees fellow evil players, except Oberon. |
+
+### Each round
+
+1. **Propose a team.** The leader chooses players for the quest and may include themselves. Everyone can argue their case out loud first.
+2. **Vote.** Everyone votes Approve or Reject, and the votes are revealed together. A majority approves the team. A tie rejects it.
+3. **If rejected,** leadership passes to the next player, who proposes a new team. If five proposals are rejected on the same quest, evil wins immediately.
+4. **If approved,** each team member secretly plays a quest card. Good players must play Success. Evil players may play Success or Fail. Only the number of Fail cards is revealed, never who played them.
+5. **Result.** One Fail sinks the quest, unless it needs two. Leadership then passes on, and the next quest begins.
+
+### The end of the game
+
+After three failed quests, evil wins at once. After three successful quests, the Assassin talks it over with the other evil players and names one player as Merlin. If that player is Merlin, evil wins. If not, good wins. All roles are then revealed.
+
+### Lady of the Lake (optional)
+
+For 7 or more players, and off by default. The card starts with the player just before the first leader in the list. After quests 2, 3 and 4, the holder chooses a player and secretly learns if they are good or evil. The card then passes to the player they checked. Past holders can't be checked. Everyone sees who was checked, but only the holder sees the answer, and the holder can say whatever they like about it.
+
+### Tips
+
+- **Good:** watch who approved each team. The vote record is often the best clue you have.
+- **Merlin:** nudge rather than point. Being right too often gets you assassinated.
+- **Evil:** you don't have to fail every quest. An early Success can earn trust for later.
+
+## How to use the website
+
+There are two ways to play. Use a **hosted table** if everyone has a phone, or **one device** if only one phone is available or the internet is bad.
+
+### Hosted table: getting started
+
+1. **Host:** open the site, type your name and tap **Host a table**. If nobody has visited for a while, the server may take up to a minute to wake up.
+2. Send friends the invite link with **Copy** or **Share**, or read out the four-letter code.
+3. **Everyone else:** open the link or the site, type your name and tap **Join table**.
+4. **Host:** choose the roles in play, and tap **Remove** next to anyone who shouldn't be there. You need 5 to 10 players.
+5. **Host:** tap **Deal roles and start**. If too many evil roles are on, the page tells you to switch one off.
+
+### Hosted table: during the game
+
+- **Your role:** tap **Show** when nobody can see your screen, and **Hide** afterwards.
+- **Leader:** tap names to pick the team, then tap **Propose this team**.
+- **Voting:** tap **Approve** or **Reject**. You can change your vote until the last one is in.
+- **Quest cards:** team members tap **Success** or **Fail**. Everyone sees both buttons, so nobody can guess your side from your screen, but a good player tapping Fail just gets a reminder to play Success.
+- **Lady of the Lake and Assassin:** when it's your turn, tap a name and confirm. The Lady's answer appears under your role.
+- **The table:** the seat list shows the leader, the team and who has voted. The vote record shows every past vote. Leadership passes down the seat list, which is in the order people joined.
+- **Game over:** all roles are revealed. The host taps **New game, same table** to play again.
+
+### Hosted table: if something goes wrong
+
+- **Lost signal or locked phone:** the page reconnects by itself when it can.
+- **Closed the browser:** open the site again on the same phone and you get your seat back.
+- **Dead phone or different device:** open the invite link, join with exactly the same name, and the host taps **Let back in**. A private or incognito window also needs this if it was closed.
+- **Host gone:** the first connected player gets the host's buttons until the host returns.
+- **Server restart:** the game comes back when phones reconnect. Keep the page open and give it a moment.
+- **Joining late:** you can watch the game in progress, and play once the host starts a new one.
+- **Leaving:** tap **Leave**. During a game your seat stays open, so you can come back.
+
+### One device
+
+1. Tap **Play on one device**. Set the number of players and enter names in seating order, going round the table.
+2. Choose the roles and tap **Deal roles**.
+3. Pass the phone round. Each player taps **Show my role**, reads it while others look away, then taps **Hide and pass on**.
+4. **Team:** after discussion, the leader taps names and **Propose this team**.
+5. **Vote:** on the count of three, everyone shows thumbs up or thumbs down. Tap each player who showed thumbs down, then **Record vote**.
+6. **Quest:** pass the phone to each team member, who secretly taps **Success** or **Fail**.
+7. **Lady of the Lake:** if in play, hand the phone to the holder, who taps a player, reads the answer, then taps **Hide and pass on**.
+8. **The end:** if good completes three quests, evil reveals itself and talks it over, then the Assassin taps one name. Tap **Play again** to keep the same names.
+
+One-device games aren't saved. Closing or reloading the page ends the game, so keep it open. Once the page has loaded, it doesn't need the internet.
 
 ## How it works
 
@@ -39,6 +141,10 @@ The server and the phones stay connected through **WebSockets**, a live two-way 
 **Seats:** each browser tab has a private player ID that is never shown to other players. A reopened tab proves a seat is its own with an ID that browser used before. A new device has no such ID, so the host decides.
 
 **The look:** the colours, fonts and layout are in the `<style>` block at the top of `public/index.html`. `ROLE_ART` in the same file matches each role to its portrait, and CSS tints the portraits blue and silver for good, crimson and black for evil.
+
+**Portraits:** there are 6 Loyal Servant and 4 Minion portraits, enough for the largest table. They are shuffled at each deal and each number is sent only to its own player, so a portrait says nothing about who else holds that role.
+
+**Animations:** the page is rebuilt on every update, so `fx()` in `public/index.html` compares each render with the last and marks only what changed. That stops animations replaying on every vote.
 
 ## Run it on your own computer
 

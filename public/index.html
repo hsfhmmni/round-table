@@ -163,6 +163,47 @@ table{border-collapse:collapse;font-variant-numeric:lining-nums tabular-nums;fon
 th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
 th:first-child,td:first-child{text-align:left}
 th{font-family:var(--display);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* Guides */
+.guide h3{font-family:var(--display);font-weight:700;font-size:.95rem;letter-spacing:.03em;color:var(--seal);margin:8px 0 -6px;padding-top:10px;border-top:1px solid var(--line)}
+.guide ul,.guide ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px;max-width:62ch}
+.guide-role{--good:#b4cdec;--evil:#ee7580;flex-direction:row;align-items:flex-start;gap:12px;padding:10px;box-shadow:none}
+.guide-role h4{font-family:var(--display);font-weight:700;font-size:.92rem;margin:0;line-height:1.2}
+.guide-role.good h4{color:#dfeafa} .guide-role.evil h4{color:#f4a9b0}
+.guide-role .side{font-size:.56rem;margin:2px 0 4px}
+.guide-role p:last-child{font-size:.92rem;line-height:1.3}
+.guide-role .portrait{flex:none;width:72px;margin:0;outline:0}
+/* Motion: fx() in the script adds these classes only to what changed */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes unfurl{from{opacity:0;transform:scaleY(.4)}to{opacity:1;transform:none}}
+@keyframes titleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes flipIn{from{opacity:0;transform:perspective(900px) rotateY(80deg)}to{opacity:1;transform:perspective(900px) rotateY(0)}}
+@keyframes stamp{0%{opacity:0;transform:scale(1.9) rotate(-14deg)}60%{opacity:1;transform:scale(.9) rotate(2deg)}100%{transform:none}}
+@keyframes winIn{0%{opacity:0;transform:scale(.88)}65%{opacity:1;transform:scale(1.03)}100%{transform:none}}
+@keyframes pop{0%{transform:scale(.9)}55%{transform:scale(1.07)}100%{transform:none}}
+@keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes flash{from{background-color:rgba(217,181,102,.38)}to{background-color:transparent}}
+@keyframes glow{from{box-shadow:0 0 0 2px rgba(217,181,102,.2),0 0 8px rgba(217,150,70,.35)}to{box-shadow:0 0 0 4px rgba(217,181,102,.42),0 0 20px rgba(217,150,70,.8)}}
+@keyframes candle{0%,100%{opacity:1}35%{opacity:.84}55%{opacity:.96}75%{opacity:.8}}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.09)}}
+.enter>*{animation:rise .5s ease-out both}
+.enter>*:nth-child(2){animation-delay:.06s} .enter>*:nth-child(3){animation-delay:.12s} .enter>*:nth-child(4){animation-delay:.18s} .enter>*:nth-child(n+5){animation-delay:.24s}
+.enter .banner{animation:unfurl .45s .2s ease-out both;transform-origin:top}
+.enter h1{animation:titleIn .8s ease-out both}
+.enter .win{animation:winIn .75s .15s ease-out both}
+.role.reveal{animation:flipIn .6s ease-out both}
+.token.stamp{animation:stamp .6s .25s ease-out both}
+.token.cur{animation:glow 1.6s ease-in-out infinite alternate}
+.seat.flash{animation:flash 1.1s ease-out}
+.flash .check{animation:pop .3s ease-out}
+.btn.pop{animation:pop .3s ease-out}
+.err.shake{animation:shake .4s ease-in-out}
+.rules.opening>:not(summary){animation:rise .35s ease-out both}
+.hero-art img{animation:drift 26s ease-in-out infinite alternate}
+body::after{animation:candle 7s ease-in-out infinite}
+.btn{transition:transform .12s ease,filter .15s ease,box-shadow .15s ease}
+.btn:not([disabled]):active{transform:scale(.96);filter:brightness(.92)}
+@media (hover:hover){.btn:not([disabled]):hover{filter:brightness(1.12);transform:translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* On phones the hero runs edge to edge and is taller, so Arthur stays large */
 @media (max-width:652px){.hero-art{aspect-ratio:16/10;margin:calc(var(--gut-top)*-1) calc(var(--gut-x)*-1) 0;border-width:0 0 1px;border-radius:0}}
 @media (max-width:420px){.token{font-size:1rem}.code{font-size:2.4rem}th,td{padding:6px 3px}th{font-size:.52rem;letter-spacing:.02em}}
@@ -184,6 +225,8 @@ const TOGGLES = [
   ["lady", "Lady of the Lake", `${LADY_MIN} or more players. After quests 2, 3 and 4, the holder secretly checks one player's loyalty, then passes the card to them.`]
 ];
 const ROLE_ART = { M: "merlin", P: "percival", L: "servant", A: "assassin", G: "morgana", D: "mordred", O: "oberon", E: "minion" };
+/* Loyal Servants and Minions each have several portraits, numbered from 1 */
+const artFile = (r, art) => `/images/role-${ROLE_ART[r]}${r === "L" || r === "E" ? `-${(art || 0) + 1}` : ""}.jpg`;
 const CROWN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 12.5 2 4l3.6 3.4L8 2.5l2.4 4.9L14 4l1 8.5Z" fill="currentColor"/></svg>';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function store(kind) {
@@ -328,7 +371,7 @@ function roleBody(sec, st, hideBtn) {
   else if (sec.r === "P") know = sec.s.length === 2 ? `<p>One of these is Merlin, the other is Morgana: ${sec.s.map(nm).join(" and ")}.</p>` : `<p>Merlin is ${sec.s.map(nm).join("")}.</p>`;
   else if (isEvil(sec.r) && sec.r !== "O") know = `<p>Your fellow evil players: ${sec.s.map(nm).join(", ") || "none you can see"}.</p>${st.cfg.oberon ? '<p class="small">Oberon is evil too, but hidden from you.</p>' : ""}`;
   return `<section class="role ${R.side}"><div class="row between"><span class="side">${R.side === "good" ? "Loyal to Arthur" : "Servant of Mordred"}</span>${hideBtn || ""}</div>
-    <div class="portrait"><img src="/images/role-${ROLE_ART[sec.r]}.jpg" alt="Portrait for ${R.name}" width="480" height="600" decoding="sync"></div><h2>${R.name}</h2><p>${R.blurb}</p>${know ? `<div class="know">${know}</div>` : ""}</section>`;
+    <div class="portrait"><img src="${artFile(sec.r, sec.art)}" alt="Portrait for ${R.name}" width="480" height="600" decoding="sync"></div><h2>${R.name}</h2><p>${R.blurb}</p>${know ? `<div class="know">${know}</div>` : ""}</section>`;
 }
 function roleCard(V) {
   if (!S.showRole) return `<section class="panel"><div class="row between"><div><p class="eyebrow">Your role</p><p class="muted small">Hidden. Check it when nobody can see your screen.</p></div><button class="btn ghost" data-a="role">Show</button></div></section>`;
@@ -339,18 +382,94 @@ function topBar(right, sub) { return `<header class="bar"><div><p class="ttl">Ro
 function inviteLink(code) { return location.origin + location.pathname + "?t=" + code; }
 
 /* ---------------- screens ---------------- */
-function rulesHTML() {
-  return `<details class="panel rules"><summary><h2>How a game runs</h2></summary><ol>
-    <li>Roles are dealt in secret. Evil players learn each other (except Oberon). Merlin learns who is evil (except Mordred).</li>
-    <li>The leader proposes a team of the size shown on the quest track. Everyone votes Approve or Reject; a majority approves, a tie rejects.</li>
-    <li>Leadership passes on after every proposal. Five rejections in one round hand the game to evil.</li>
-    <li>On an approved team, each member secretly plays Success or Fail. Loyal players must play Success. One Fail sinks a quest, except quest 4 with 7 or more players, which needs two.</li>
-    <li>Three failed quests: evil wins. Three successes: the Assassin names one player as Merlin, and a correct guess still wins it for evil.</li>
-    <li>Optional, with ${LADY_MIN} or more players: after quests 2, 3 and 4, the Lady of the Lake holder secretly learns one player's loyalty, then passes the card to them. Past holders can't be checked.</li></ol>
+/* The page is rebuilt on every update, so remember which guide sections are open */
+const FOLD = {};
+document.addEventListener("toggle", e => {
+  const k = e.target.dataset && e.target.dataset.fold;
+  if (!k) return;
+  if (e.target.open && !FOLD[k]) e.target.classList.add("opening");
+  FOLD[k] = e.target.open;
+}, true);
+const foldAttrs = k => `class="panel rules guide" data-fold="${k}" ${FOLD[k] ? "open" : ""}`;
+function guideRole(r, side, tag, text) {
+  return `<div class="role ${side} guide-role"><div class="portrait"><img src="${artFile(r, 0)}" alt="" width="480" height="600" loading="lazy"></div>
+    <div><h4>${ROLE[r].name}</h4><p class="side">${side === "good" ? "Good" : "Evil"} · ${tag}</p><p>${text}</p></div></div>`;
+}
+function howToPlayHTML() {
+  return `<details ${foldAttrs("play")}><summary><h2>How to play</h2></summary>
+    <h3>The game</h3>
+    <p>Arthur's loyal knights must complete three quests, but servants of Mordred hide among them. Good players don't know who to trust. Evil players know each other and try to get onto teams and wreck the quests. You can say anything you like and lie about anything. The one rule: never show anyone your screen.</p>
+    <h3>Who wins</h3>
+    <ul><li><strong>Good wins</strong> if three quests succeed and Merlin stays hidden (the Assassin names the wrong player).</li>
+    <li><strong>Evil wins</strong> if any one of these happens: three quests fail, five team proposals in a row are rejected, or the Assassin correctly names Merlin after three successes.</li></ul>
+    <p class="muted small">If Merlin is switched off there is no Assassin, so three successes win the game for good straight away.</p>
+    <h3>Players and teams</h3>
+    <p>The table shows how many players are on each side, and how many go on each quest.</p>
     <div class="tablewrap"><table><thead><tr><th>Players</th><th>Good</th><th>Evil</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Q5</th></tr></thead><tbody>
     ${[5, 6, 7, 8, 9, 10].map(n => `<tr><td>${n}</td><td>${GOODN[n]}</td><td>${n - GOODN[n]}</td>${SIZES[n].map((s, i) => `<td>${s}${needFails(n, i) === 2 ? "*" : ""}</td>`).join("")}</tr>`).join("")}
-    </tbody></table></div><p class="muted small">* needs two Fail cards to fail.</p></details>`;
+    </tbody></table></div><p class="muted small">* With 7 or more players, quest 4 needs two Fail cards to fail.</p>
+    <h3>The roles</h3>
+    <p>Merlin, the Assassin, Percival and Morgana are on by default. Mordred and Oberon are extras the host can add. Every other seat is a Loyal Servant or a Minion.</p>
+    ${guideRole("M", "good", "On by default", "Sees who is evil, except Mordred, but not their exact roles. Guide the table without being obvious, because the Assassin is hunting you.")}
+    ${guideRole("P", "good", "On by default", "Sees two players: one is Merlin, the other is Morgana, and you aren't told which. Without Morgana, you see Merlin alone. Needs Merlin in play.")}
+    ${guideRole("L", "good", "Fills the good seats", "Knows nothing except their own loyalty. Read the votes and quest results, and back the right teams.")}
+    ${guideRole("A", "evil", "Comes with Merlin", "Sees fellow evil players, except Oberon. If good completes three quests, you name one player as Merlin. Guess right and evil wins.")}
+    ${guideRole("G", "evil", "On by default", "Sees fellow evil players, except Oberon. Looks like Merlin to Percival, so you can pose as Merlin.")}
+    ${guideRole("D", "evil", "Optional", "Sees fellow evil players, except Oberon. Hidden from Merlin, so you can play the trustworthy one.")}
+    ${guideRole("O", "evil", "Optional", "Sees nobody, and the other evil players can't see you. Merlin can still see you.")}
+    ${guideRole("E", "evil", "Fills the evil seats", "Sees fellow evil players, except Oberon. Get onto teams and fail quests without being caught.")}
+    <h3>Each round</h3>
+    <ol><li><strong>Propose a team.</strong> The leader chooses players for the quest and may include themselves. Everyone can argue their case out loud first.</li>
+    <li><strong>Vote.</strong> Everyone votes Approve or Reject, and the votes are revealed together. A majority approves the team. A tie rejects it.</li>
+    <li><strong>If rejected,</strong> leadership passes to the next player, who proposes a new team. If five proposals are rejected on the same quest, evil wins immediately.</li>
+    <li><strong>If approved,</strong> each team member secretly plays a quest card. Good players must play Success. Evil players may play Success or Fail. Only the number of Fail cards is revealed, never who played them.</li>
+    <li><strong>Result.</strong> One Fail sinks the quest, unless it needs two. Leadership then passes on, and the next quest begins.</li></ol>
+    <h3>The end of the game</h3>
+    <p>After three failed quests, evil wins at once. After three successful quests, the Assassin talks it over with the other evil players and names one player as Merlin. If that player is Merlin, evil wins. If not, good wins. All roles are then revealed.</p>
+    <h3>Lady of the Lake (optional)</h3>
+    <p>For 7 or more players. The card starts with the player just before the first leader in the list. After quests 2, 3 and 4, the holder chooses a player and secretly learns if they are good or evil. The card then passes to the player they checked. Past holders can't be checked. Everyone sees who was checked, but only the holder sees the answer, and the holder can say whatever they like about it.</p>
+    <h3>Tips</h3>
+    <ul><li><strong>Good:</strong> watch who approved each team. The vote record is often the best clue you have.</li>
+    <li><strong>Merlin:</strong> nudge rather than point. Being right too often gets you assassinated.</li>
+    <li><strong>Evil:</strong> you don't have to fail every quest. An early Success can earn trust for later.</li></ul></details>`;
 }
+function howToUseHTML() {
+  return `<details ${foldAttrs("use")}><summary><h2>How to use this website</h2></summary>
+    <p>There are two ways to play. Use a <strong>hosted table</strong> if everyone has a phone, or <strong>one device</strong> if only one phone is available or the internet is bad.</p>
+    <h3>Hosted table: getting started</h3>
+    <ol><li><strong>Host:</strong> open the site, type your name and tap <strong>Host a table</strong>. If nobody has visited for a while, the server may take up to a minute to wake up.</li>
+    <li>Send friends the invite link with <strong>Copy</strong> or <strong>Share</strong>, or read out the four-letter code.</li>
+    <li><strong>Everyone else:</strong> open the link or the site, type your name and tap <strong>Join table</strong>.</li>
+    <li><strong>Host:</strong> choose the roles in play, and tap <strong>Remove</strong> next to anyone who shouldn't be there. You need 5 to 10 players.</li>
+    <li><strong>Host:</strong> tap <strong>Deal roles and start</strong>. If too many evil roles are on, the page tells you to switch one off.</li></ol>
+    <h3>Hosted table: during the game</h3>
+    <ul><li><strong>Your role:</strong> tap <strong>Show</strong> when nobody can see your screen, and <strong>Hide</strong> afterwards.</li>
+    <li><strong>Leader:</strong> tap names to pick the team, then tap <strong>Propose this team</strong>.</li>
+    <li><strong>Voting:</strong> tap <strong>Approve</strong> or <strong>Reject</strong>. You can change your vote until the last one is in.</li>
+    <li><strong>Quest cards:</strong> team members tap <strong>Success</strong> or <strong>Fail</strong>. Everyone sees both buttons, so nobody can guess your side from your screen, but a good player tapping Fail just gets a reminder to play Success.</li>
+    <li><strong>Lady of the Lake and Assassin:</strong> when it's your turn, tap a name and confirm. The Lady's answer appears under your role.</li>
+    <li><strong>The table:</strong> the seat list shows the leader, the team and who has voted. The vote record shows every past vote. Leadership passes down the seat list, which is in the order people joined.</li>
+    <li><strong>Game over:</strong> all roles are revealed. The host taps <strong>New game, same table</strong> to play again.</li></ul>
+    <h3>Hosted table: if something goes wrong</h3>
+    <ul><li><strong>Lost signal or locked phone:</strong> the page reconnects by itself when it can.</li>
+    <li><strong>Closed the browser:</strong> open the site again on the same phone and you get your seat back.</li>
+    <li><strong>Dead phone or different device:</strong> open the invite link, join with exactly the same name, and the host taps <strong>Let back in</strong>. A private window also needs this if it was closed.</li>
+    <li><strong>Host gone:</strong> the first connected player gets the host's buttons until the host returns.</li>
+    <li><strong>Server restart:</strong> the game comes back when phones reconnect. Keep the page open and give it a moment.</li>
+    <li><strong>Joining late:</strong> you can watch the game in progress, and play once the host starts a new one.</li>
+    <li><strong>Leaving:</strong> tap <strong>Leave</strong>. During a game your seat stays open, so you can come back.</li></ul>
+    <h3>One device</h3>
+    <ol><li>Tap <strong>Play on one device</strong>. Set the number of players and enter names in seating order, going round the table.</li>
+    <li>Choose the roles and tap <strong>Deal roles</strong>.</li>
+    <li>Pass the phone round. Each player taps <strong>Show my role</strong>, reads it while others look away, then taps <strong>Hide and pass on</strong>.</li>
+    <li><strong>Team:</strong> after discussion, the leader taps names and <strong>Propose this team</strong>.</li>
+    <li><strong>Vote:</strong> on the count of three, everyone shows thumbs up or thumbs down. Tap each player who showed thumbs down, then <strong>Record vote</strong>.</li>
+    <li><strong>Quest:</strong> pass the phone to each team member, who secretly taps <strong>Success</strong> or <strong>Fail</strong>.</li>
+    <li><strong>Lady of the Lake:</strong> if in play, hand the phone to the holder, who taps a player, reads the answer, then taps <strong>Hide and pass on</strong>.</li>
+    <li><strong>The end:</strong> if good completes three quests, evil reveals itself and talks it over, then the Assassin taps one name. Tap <strong>Play again</strong> to keep the same names.</li></ol>
+    <p class="muted small">One-device games aren't saved. Closing or reloading the page ends the game, so keep it open. Once the page has loaded, it doesn't need the internet.</p></details>`;
+}
+const guideHTML = () => howToPlayHTML() + howToUseHTML();
 function renderHome() {
   const can = !!socket && S.connected;
   return `<header class="hero"><figure class="hero-art"><img src="/images/hero.jpg" alt="The Last Sleep of Arthur in Avalon, painting by Edward Burne-Jones" width="1280" height="538"></figure><div class="hero-text"><p class="eyebrow">Avalon rules · 5 to 10 players</p><h1>Round Table</h1>
@@ -365,7 +484,7 @@ function renderHome() {
     ${S.err ? `<p class="err">${esc(S.err)}</p>` : ""}
   </section>
   <section class="panel"><h2>One phone for everyone</h2><p class="muted">Pass the phone round for roles and quest cards. Team votes happen out loud with thumbs on the count of three.</p><div class="row"><button class="btn ghost" data-a="local">Play on one device</button></div></section>
-  ${rulesHTML()}`;
+  ${guideHTML()}`;
 }
 function renderOnline() {
   const V = S.V, code = V ? V.st.code : S.joining;
@@ -375,8 +494,8 @@ function renderOnline() {
   if (!S.connected) out += `<p class="banner evilb">Connection lost. Reconnecting…</p>`;
   if (S.err) out += `<p class="err">${esc(S.err)}</p>`;
   if (!V) return out + `<section class="panel"><h2>Joining table ${esc(code)}…</h2></section>`;
-  if (V.me < 0 && V.st.phase !== "lobby") return out + `<section class="panel"><h2>A game is already under way</h2><p class="muted">${V.asking ? "The host has been asked to let you back into your seat. Keep this page open." : "You're watching. You can play in the next game once the host deals again. If you were playing on another device, leave and join again with exactly the same name, and the host can let you back in."}</p></section>` + boardTop(V.st) + seatPanel(V.st, { me: -1, online: V.online }) + voteRecord(V.st);
-  return out + (V.st.phase === "lobby" ? renderLobby(V) : renderGame(V));
+  if (V.me < 0 && V.st.phase !== "lobby") return out + `<section class="panel"><h2>A game is already under way</h2><p class="muted">${V.asking ? "The host has been asked to let you back into your seat. Keep this page open." : "You're watching. You can play in the next game once the host deals again. If you were playing on another device, leave and join again with exactly the same name, and the host can let you back in."}</p></section>` + boardTop(V.st) + seatPanel(V.st, { me: -1, online: V.online }) + voteRecord(V.st) + guideHTML();
+  return out + (V.st.phase === "lobby" ? renderLobby(V) : renderGame(V)) + guideHTML();
 }
 function renderLobby(V) {
   const st = V.st, n = st.names.length, rs = roleSet(n, st.cfg), ok = n >= 5 && n <= 10 && !rs.err, link = inviteLink(st.code);
@@ -467,13 +586,13 @@ function renderLocal() {
       <p class="muted small">Enter names in seating order, going round the table.</p>
       <div class="names">${range(n).map(i => `<input id="ln${i}" data-ln="${i}" class="field" maxlength="16" placeholder="Player ${i + 1}" value="${esc(LS.names[i] || "")}">`).join("")}</div></section>
     <section class="panel"><h2>Roles in play</h2>${roleToggles(LS.cfg, "l-cfg")}<p class="muted">${esc(compText(n, LS.cfg))}</p></section>
-    <button class="btn" data-a="l-start" ${err ? "disabled" : ""}>Deal roles</button>`;
+    <button class="btn" data-a="l-start" ${err ? "disabled" : ""}>Deal roles</button>` + guideHTML();
   }
   const st = publicState(G), n = st.names.length, nm = i => esc(st.names[i]), stg = LS.stage;
   if (stg && stg.k === "reveal") {
     const i = stg.i;
     if (!stg.shown) return head + `<section class="panel pass"><p class="eyebrow">Pass the phone · ${i + 1} of ${n}</p><h2>Hand this to ${nm(i)}</h2><p class="muted">Everyone else, look away.</p><button class="btn" data-a="l-show">I'm ${nm(i)}. Show my role.</button></section>`;
-    return head + roleBody(knowledge(G.roles, i), st) + `<button class="btn" data-a="l-next">Hide and pass on</button>`;
+    return head + roleBody({ ...knowledge(G.roles, i), art: G.art[i] }, st) + `<button class="btn" data-a="l-next">Hide and pass on</button>`;
   }
   if (stg && stg.k === "quest") {
     const seat = st.team[stg.idx];
@@ -514,7 +633,7 @@ function renderLocal() {
     panel = `<section class="panel win ${st.winner}"><p class="eyebrow">Game over</p><h2>${st.winner === "good" ? "Good wins" : "Evil wins"}</h2><p>${esc(st.why)}</p>
       <div class="row"><button class="btn" data-a="l-again">Play again</button></div></section>`;
   }
-  return head + boardTop(st) + panel + (tableIn ? "" : seatPanel(st, { me: -1 })) + ladyRecord(st) + voteRecord(st);
+  return head + boardTop(st) + panel + (tableIn ? "" : seatPanel(st, { me: -1 })) + ladyRecord(st) + voteRecord(st) + guideHTML();
 }
 function localAfter() {
   const G = LS.G;
@@ -615,9 +734,39 @@ function handle(a, d) {
   render();
   if (["l-show", "l-next", "l-start", "l-card", "l-record", "l-lady", "l-lady-done", "propose"].includes(a)) window.scrollTo(0, 0);
 }
+/* The page is rebuilt on every update, so animations would replay on every vote. Compare with the last render and mark only what changed. */
+const FX = { key: null, role: false, done: null, seats: [], sel: "", err: "", timer: 0 };
+const fxKey = () => S.mode === "home" ? "home" : S.mode === "online" ? `on|${S.V ? S.V.st.ph : "joining"}` : `local|${LS.G ? LS.G.ph : "setup"}|${LS.stage ? [LS.stage.k, LS.stage.i, LS.stage.idx, LS.stage.shown].join() : ""}`;
+function fx() {
+  const app = document.getElementById("app"), key = fxKey(), same = key === FX.key;
+  FX.key = key;
+  app.classList.remove("enter");
+  if (!same) {
+    void app.offsetWidth; /* restart the entrance if a new screen arrives during the last one */
+    app.classList.add("enter");
+    clearTimeout(FX.timer);
+    FX.timer = setTimeout(() => app.classList.remove("enter"), 1000);
+  }
+  const role = app.querySelector(".role:not(.guide-role)");
+  if (role && !FX.role) role.classList.add("reveal");
+  FX.role = !!role;
+  const done = app.querySelectorAll(".token.ok,.token.fail");
+  if (FX.done !== null && done.length > FX.done) done[done.length - 1].classList.add("stamp");
+  FX.done = done.length;
+  const rows = [...app.querySelectorAll(".seats .seat")], texts = rows.map(r => r.textContent);
+  if (same) rows.forEach((r, i) => { if (FX.seats[i] !== undefined && FX.seats[i] !== texts[i]) r.classList.add("flash"); });
+  FX.seats = texts;
+  const sel = app.querySelector(".btn.sel"), selText = sel ? sel.textContent : "";
+  if (sel && selText !== FX.sel) sel.classList.add("pop");
+  FX.sel = selText;
+  const err = app.querySelector(".err"), errText = err ? err.textContent : "";
+  if (err && errText !== FX.err) err.classList.add("shake");
+  FX.err = errText;
+}
 function render() {
   if (S.mode === "home") { const nm = document.getElementById("nm"), cd = document.getElementById("cd"); if (nm) S.name = nm.value; if (cd) S.joinCode = cd.value.toUpperCase().replace(/[^A-Z]/g, ""); }
   document.getElementById("app").innerHTML = S.mode === "home" ? renderHome() : S.mode === "online" ? renderOnline() : renderLocal();
+  fx();
 }
 render();
 </script>

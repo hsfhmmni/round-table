@@ -84,7 +84,7 @@ function viewFor(t, pid) {
     isHost: pid === host,
     hostSeat: G.seats.findIndex(s => s.cid === host),
     online: G.seats.map(s => isOnline(t, s.cid)),
-    sec: (G.phase !== "lobby" && me >= 0) ? E.knowledge(G.roles, me) : null,
+    sec: (G.phase !== "lobby" && me >= 0) ? { ...E.knowledge(G.roles, me), art: (G.art || [])[me] || 0 } : null,
     myVote: (G.phase === "vote" && me >= 0 && me in G.votes) ? G.votes[me] : null,
     myCard: G.phase === "quest" && me >= 0 && me in G.cards
   };
